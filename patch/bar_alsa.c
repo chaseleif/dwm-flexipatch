@@ -331,7 +331,6 @@ void run_slider(int x, int y, long vol, long min, long max, int muted) {
 }
 
 void launch_alsa_slider(const Arg *arg) {
-	alsa_init();
 	if (!mixer) return;
 	const int x = alsaslider_x;
 	const int y = alsaslider_y;

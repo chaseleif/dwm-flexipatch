@@ -5588,6 +5588,9 @@ main(int argc, char *argv[])
 		die("dwm: cannot get xcb connection\n");
 	#endif // SWALLOW_PATCH
 	checkotherwm();
+	#if BAR_ALSA_PATCH
+	init_alsa();
+	#endif // BAR_ALSA_PATCH
 	#if BAR_CLOCK_PATCH
 	init_clock();
 	#endif // BAR_CLOCK_PATCH
