@@ -241,12 +241,12 @@ enum {
 	#if BAR_ALSABUTTON_PATCH
 	ClkAlsaButton,
 	#endif // BAR_ALSABUTTON_PATCH
-	#if BAR_STATUSBUTTON_PATCH
-	ClkButton,
-	#endif // BAR_STATUSBUTTON_PATCH
 	#if BAR_DWMLOGO_PATCH
 	ClkLogoButton,
 	#endif // BAR_DMLOGO_PATCH
+	#if BAR_STATUSBUTTON_PATCH
+	ClkButton,
+	#endif // BAR_STATUSBUTTON_PATCH
 	#if BAR_CLOCK_PATCH
 	ClkClockText,
 	#endif // BAR_CLOCK_PATCH
