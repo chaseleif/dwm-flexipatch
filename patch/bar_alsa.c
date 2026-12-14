@@ -7,9 +7,11 @@ static int alsaslider_y = 0;
 #endif // BAR_ALSABUTTON_PATCH
 #if BAR_ALSAICON_PATCH
 static Picture alsaicon = None;
+#else
+static char alsatext[8];
 #endif // BAR_ALSAICON_PATCH
 
-void alsa_init() {
+void init_alsa() {
 	if (mixer) return;
 	int err;
 	if ((err = snd_mixer_open(&mixer, 0)) < 0 ||
