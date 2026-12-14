@@ -212,6 +212,9 @@ enum {
 	#if NET_CLIENT_LIST_STACKING_PATCH
 	NetClientListStacking,
 	#endif // NET_CLIENT_LIST_STACKING_PATCH
+	#if BAR_SET_STRUT_PATCH
+	NetWMStrut, NetWMStrutPartial,
+	#endif // BAR_SET_STRUT_PATCH
 	NetLast
 }; /* EWMH atoms */
 
@@ -235,9 +238,15 @@ enum {
 #endif // SEAMLESS_RESTART_PATCH
 
 enum {
+	#if BAR_ALSABUTTON_PATCH
+	ClkAlsaButton,
+	#endif // BAR_ALSABUTTON_PATCH
 	#if BAR_STATUSBUTTON_PATCH
 	ClkButton,
 	#endif // BAR_STATUSBUTTON_PATCH
+	#if BAR_DWMLOGO_PATCH
+	ClkLogoButton,
+	#endif // BAR_DMLOGO_PATCH
 	#if BAR_CLOCK_PATCH
 	ClkClockText,
 	#endif // BAR_CLOCK_PATCH
@@ -2097,6 +2106,22 @@ drawbarwin(Bar *bar)
 		arrange(bar->mon);
 	} else
 		drw_map(drw, bar->win, 0, 0, bar->bw, bar->bh);
+#if BAR_SET_STRUT_PATCH
+	{
+		unsigned long strut[4] = { 0 };
+		unsigned long partial[12] = { 0 };
+		/* this is for the top bar */
+		strut[2] = partial[2] = (unsigned long)bar->bh;
+		partial[9] = (unsigned long)bar->bw;
+		/* this is for a bottom bar
+		strut[3] = partial[3] = (unsigned long)bar->bh;
+		partial[11] = (unsigned long)bar->bw;
+		*/
+		XChangeProperty(dpy, bar->win, netatom[NetWMStrut], XA_CARDINAL, 32, PropModeReplace, (unsigned char*)strut, 4);
+		XChangeProperty(dpy, bar->win, netatom[NetWMStrutPartial], XA_CARDINAL, 32, PropModeReplace, (unsigned char*)partial, 12);
+		XFlush(dpy);
+	}
+#endif // BAR_SET_STRUT_PATCH
 }
 
 int
@@ -4021,6 +4046,10 @@ setup(void)
 	#if DECORATION_HINTS_PATCH
 	motifatom = XInternAtom(dpy, "_MOTIF_WM_HINTS", False);
 	#endif // DECORATION_HINTS_PATCH
+	#if BAR_SET_STRUT_PATCH
+	netatom[NetWMStrut] = XInternAtom(dpy, "_NET_WM_STRUT", False);
+	netatom[NetWMStrutPartial] = XInternAtom(dpy, "_NET_WM_STRUT_PARTIAL", False);
+	#endif // BAR_SET_STRUT_PATCH
 	/* init cursors */
 	cursor[CurNormal] = drw_cur_create(drw, XC_left_ptr);
 	cursor[CurResize] = drw_cur_create(drw, XC_sizing);

@@ -6,6 +6,9 @@
 #if BAR_ALPHA_PATCH
 #include "bar_alpha.h"
 #endif
+#if BAR_ALSA_PATCH
+#include "bar_alsa.h"
+#endif
 #if BAR_ALTERNATIVE_TAGS_PATCH
 #include "bar_alternativetags.h"
 #endif
@@ -190,6 +193,9 @@
 #if GAMES_PATCH
 #include "games.h"
 #endif
+#if ICONLOADER_PATCH
+#include "iconloader.h"
+#endif
 #if INPLACEROTATE_PATCH
 #include "inplacerotate.h"
 #endif
@@ -273,6 +279,9 @@
 #endif
 #if SELFRESTART_PATCH
 #include "selfrestart.h"
+#endif
+#if SESSION_MENU
+#include "sessionmenu.h"
 #endif
 #if SETBORDERPX_PATCH
 #include "setborderpx.h"
@@ -420,4 +429,3 @@
 #if TILE_LAYOUT
 #include "layout_tile.h"
 #endif
-

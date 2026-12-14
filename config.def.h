@@ -17,7 +17,7 @@ static const unsigned int borderpx       = 1;   /* border pixel of windows */
  * automatically update with setborderpx. */
 static const unsigned int barborderpx    = 0;  /* border pixel of bar */
 #endif // BAR_BORDER_PATCH
-static const unsigned int snap           = 32;  /* snap pixel */
+static const unsigned int snap           = 8;  /* snap pixel */
 #if SWALLOW_PATCH
 static const int swallowfloating         = 0;   /* 1 means swallow floating windows by default */
 #endif // SWALLOW_PATCH
@@ -60,7 +60,7 @@ static const int showtab                 = showtab_auto;        /* Default tab b
 static const int toptab                  = False;               /* False means bottom tab bar */
 #endif // TAB_PATCH
 #if BAR_HEIGHT_PATCH
-static const int bar_height              = 0;   /* 0 means derive from font, >= 1 explicit height */
+static const int bar_height              = 24;   /* 0 means derive from font, >= 1 explicit height */
 #endif // BAR_HEIGHT_PATCH
 #if BAR_PADDING_PATCH
 static const int vertpad                 = 10;  /* vertical padding of bar */
@@ -69,15 +69,29 @@ static const int sidepad                 = 10;  /* horizontal padding of bar */
 #if BAR_DWMLOGO_PATCH
 /* minimum size is 12x5 (width/height), scaling maintains ratio */
 /* for reserved size of 52x24, actual logo size is 48x20 */
-static const int dwmlogowidth           = 52;  /* reserved width for logo */
+static const int dwmlogowidth           = 56;  /* reserved width for logo */
 static const int dwmlogoheight          = 24;  /* reserved height for logo */
 static const int dwmlogovpad            = 2;   /* vertical padding of logo */
 static const int dwmlogohpad            = 2;   /* horizontal padding of logo */
 #endif // BAR_DWMLOGO_PATCH
+#if BAR_ALSAICON_PATCH
+#define ALSAICONSIZE (bh-4) /* icon size */
+static const char alsaiconfile[] =
+"/usr/share/icons/"
+"cyberpunk-technotronic-icon-theme/apps/scalable/alsamixergui.svg";
+#endif // BAR_ALSAICON_PATCH
 #if BAR_WINICON_PATCH
-#define ICONSIZE 20    /* icon size */
-#define ICONSPACING 5  /* space between icon and title */
+#define ICONSIZE (bh-4)    /* icon size */
+#define ICONSPACING 4  /* space between icon and title */
 #endif // BAR_WINICON_PATCH
+#if BAR_WINICON_MAPPING
+#define ICONROOT "/usr/share/icons/" \
+                  "cyberpunk-technotronic-icon-theme/apps/scalable/"
+static const struct { const char *match; const char *path; } iconmap[] = {
+  { "st-256color", ICONROOT "st.svg" },
+};
+#undef ICONROOT
+#endif // BAR_WINICON_MAPPING
 #if FOCUSONCLICK_PATCH
 static const int focusonwheel            = 0;
 #endif // FOCUSONCLICK_PATCH
@@ -147,8 +161,8 @@ static const unsigned int tabmodkey        = 0x40; /* (Alt) when this key is hel
 static const unsigned int tabcyclekey      = 0x17; /* (Tab) when this key is hit the menu moves one position forward in client stack. Must be the same key as used to run alttabstart */
 static const unsigned int tabposy          = 1;    /* tab position on Y axis, 0 = top, 1 = center, 2 = bottom */
 static const unsigned int tabposx          = 1;    /* tab position on X axis, 0 = left, 1 = center, 2 = right */
-static const unsigned int maxwtab          = 600;  /* tab menu width */
-static const unsigned int maxhtab          = 200;  /* tab menu height */
+static const unsigned int maxwtab          = 400;  /* tab menu width */
+static const unsigned int maxhtab          = 80;  /* tab menu height */
 #endif // ALT_TAB_PATCH
 
 /* Indicators: see patch/bar_indicators.h for options */
@@ -178,29 +192,29 @@ static void (*bartabmonfns[])(Monitor *) = { NULL /* , customlayoutfn */ };
 #if BAR_PANGO_PATCH
 static const char font[]                 = "monospace 10";
 #else
-static const char *fonts[]               = { "monospace:size=10" };
+static const char *fonts[]               = { "monospace:size=16" };
 #endif // BAR_PANGO_PATCH
-static const char dmenufont[]            = "monospace:size=10";
+static const char dmenufont[]            = "monospace:size=16";
 
 static char c000000[]                    = "#000000"; // placeholder value
 
-static char normfgcolor[]                = "#bbbbbb";
+static char normfgcolor[]                = "#ababab";
 static char normbgcolor[]                = "#222222";
 static char normbordercolor[]            = "#444444";
 static char normfloatcolor[]             = "#db8fd9";
 
 static char selfgcolor[]                 = "#eeeeee";
-static char selbgcolor[]                 = "#005577";
-static char selbordercolor[]             = "#005577";
-static char selfloatcolor[]              = "#005577";
+static char selbgcolor[]                 = "#00ba00";
+static char selbordercolor[]             = "#009a00";
+static char selfloatcolor[]              = "#ec9fea";
 
-static char titlenormfgcolor[]           = "#bbbbbb";
+static char titlenormfgcolor[]           = "#ababab";
 static char titlenormbgcolor[]           = "#222222";
 static char titlenormbordercolor[]       = "#444444";
 static char titlenormfloatcolor[]        = "#db8fd9";
 
 static char titleselfgcolor[]            = "#eeeeee";
-static char titleselbgcolor[]            = "#005577";
+static char titleselbgcolor[]            = "#008a00";
 static char titleselbordercolor[]        = "#005577";
 static char titleselfloatcolor[]         = "#005577";
 
@@ -278,7 +292,7 @@ static char selfloatbgcolor[]            = "#117799";
 #endif // BAR_FLEXWINTITLE_PATCH
 
 #if BAR_ALPHA_PATCH
-static const unsigned int baralpha = 0xd0;
+static const unsigned int baralpha = 0xa0;
 static const unsigned int borderalpha = OPAQUE;
 static const unsigned int alphas[][3] = {
 	/*                       fg      bg        border     */
@@ -439,9 +453,25 @@ static const char *layoutmenu_cmd = "layoutmenu.sh";
 #if BAR_LAUNCHER_PATCH
 static const Launcher launchers[] = {
 	/* icon to display      command        */
-	{ "surf",               CMD("surf", "duckduckgo.com") },
+  { "terminal", CMD("st") },
+  { "librewolf", CMD("librewolf") },
+  { "featherpad", CMD("featherpad") },
+  { "slack", SHCMD("env XDG_CURRENT_DESKTOP=Unity /usr/bin/slack") },
+  { "videoconference-zoom", CMD("/opt/zoom/ZoomLauncher") },
 };
 #endif // BAR_LAUNCHER_PATCH
+#if BAR_LAUNCHERICON_PATCH
+#define LAUNCHERICONSIZE (bh-4)
+#define ICONROOT "/usr/share/icons/cyberpunk-technotronic-icon-theme/apps/scalable"
+static const char *launchericonfiles[] = {
+  ICONROOT "/st.svg",
+  ICONROOT "/librewolf.svg",
+  ICONROOT "/featherpad.svg",
+  ICONROOT "/slack.svg",
+  ICONROOT "/zoom-icon.svg"
+};
+#undef ICONROOT
+#endif // BAR_LAUNCHERICON_PATCH
 
 #if COOL_AUTOSTART_PATCH
 static const char *const autostart[] = {
@@ -537,6 +567,8 @@ static const Rule rules[] = {
 	 *	WM_WINDOW_ROLE(STRING) = role
 	 *	_NET_WM_WINDOW_TYPE(ATOM) = wintype
 	 */
+   { NULL, NULL, NULL, 0, 0, -1 },
+/*
 	RULE(.wintype = WTYPE "DIALOG", .isfloating = 1)
 	RULE(.wintype = WTYPE "UTILITY", .isfloating = 1)
 	RULE(.wintype = WTYPE "TOOLBAR", .isfloating = 1)
@@ -548,6 +580,7 @@ static const Rule rules[] = {
 	#elif SCRATCHPADS_PATCH
 	RULE(.instance = "spterm", .tags = SPTAG(0), .isfloating = 1)
 	#endif // SCRATCHPADS_PATCH
+*/
 };
 
 #if MONITOR_RULES_PATCH
@@ -595,6 +628,9 @@ static const BarRule barrules[] = {
 	#if BAR_DWMLOGO_PATCH
 	{ -1,        0,     BAR_ALIGN_LEFT,   width_dwmlogo,            draw_dwmlogo,           click_dwmlogo,           NULL,                    "dwmlogo" },
 	#endif // BAR_DWMLOGO_PATCH
+	#if BAR_ALSA_PATCH
+	{ -1,        0,     BAR_ALIGN_RIGHT,  width_alsabar,            draw_alsabar,           click_alsabar,           NULL,                    "alsabar" },
+	#endif // BAR_ALSA_PATCH
 	#if BAR_STATUSBUTTON_PATCH
 	{ -1,        0,     BAR_ALIGN_LEFT,   width_stbutton,           draw_stbutton,          click_stbutton,          NULL,                    "statusbutton" },
 	#endif // BAR_STATUSBUTTON_PATCH
@@ -683,7 +719,7 @@ static const int nstack      = 0;    /* number of clients in primary stack area 
 #endif // FLEXTILE_DELUXE_LAYOUT
 static const int resizehints = 0;    /* 1 means respect size hints in tiled resizals */
 static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen window */
-static const int refreshrate = 120;  /* refresh rate (per second) for client move/resize */
+static const int refreshrate = 60;  /* refresh rate (per second) for client move/resize */
 #if PLACEMOUSE_PATCH
 static const int refreshrate_placemouse = 60; /* refresh rate (per second) for placemouse */
 #endif // PLACEMOUSE_PATCH
@@ -916,6 +952,8 @@ static char dmenumon[8]; /* component of dmenucmd, manipulated in spawn() */
 #endif // NODMENU_PATCH
 static const char *dmenucmd[] = {
 	"dmenu_run",
+  /* non-standard option to center -c */
+  "-c",
 	#if !NODMENU_PATCH
 	"-m", dmenumon,
 	#endif // NODMENU_PATCH
@@ -1061,19 +1099,75 @@ ResourcePref resources[] = {
 };
 #endif // XRESOURCES_PATCH
 
+#if BAR_ALSA_PATCH
+/* padding between elements and window edge */
+static const int alsabar_hpad = 2;
+static const int alsabar_vpad = 4;
+/* internal spacing between elements */
+static const int alsabar_spacing = 4;
+/* width of the window */
+static const int alsabar_width = 32;
+/* width and height of the slider bar */
+static const int alsabar_slider_width = 8;
+static const int alsabar_slider_height = 50;
+/* side length of mute box square */
+const int alsabar_muteboxsz = 10;
+/* alsa device */
+static const char *alsamixer_device="default";
+static const char *alsacontrol_name="Master";
+#endif // BAR_ALSA_PATCH
+#if CLOCK_CALENDAR_PATCH
+static const int calendar_scaling = 100; /* 100 is 100%, no scaling */
+#define CALENDAR_SHOW_WEEKNUMBER 1
+static const int calendar_firstday = 0; /* 0=Sunday - 6=Saturday */
+static const char *calendar_daynames[] = {
+"mon", "tue", "wed", "thu", "fri", "sat", "sun"
+};
+static const char *calendar_monthnames[] = {
+"january", "february", "march", "april", "may", "june",
+"july", "august", "september", "october", "november", "december"
+};
+#endif // CLOCK_CALENDAR_PATCH
+
+static const char *scrotcmd[] = {
+  "/bin/bash", "-c",
+	"/usr/bin/scrot ~/Pictures/%Y-%m-%d-%H%M%S.png", NULL
+};
+static const char *scrotselcmd[] = {
+  "/bin/bash", "-c",
+	"/usr/bin/scrot --select --line width=2,color=#008A00,mode=edge "
+	"~/Pictures/%Y-%m-%d-%H%M%S.png", NULL
+};
+#if SESSION_MENU
+static const char *lockcmd[] = {
+  "/usr/bin/xscreensaver-command", "-lock", NULL
+};
+static const char *shutdowncmd[] = {
+  "/usr/bin/loginctl", "poweroff", NULL
+};
+static const char *rebootcmd[] = {
+  "/usr/bin/loginctl", "reboot", NULL
+};
+#endif // SESSION_MENU
 static const Key keys[] = {
 	/* modifier                     key            function                argument */
+	{ 0,                            XK_Print,      spawn,                  {.v = scrotcmd } },
+	{ MODKEY,                       XK_Print,      spawn,                  {.v = scrotselcmd } },
+	{ 0,                            XK_Super_L,    spawn,                  {.v = dmenucmd } },
+  #if SESSION_MENU
+	{ ControlMask|MODKEY,           XK_Delete,     spawn,                  {.v = lockcmd } },
+  #endif // SESSION_MENU
 	#if KEYMODES_PATCH
 	{ MODKEY,                       XK_Escape,     setkeymode,             {.ui = COMMANDMODE} },
 	#endif // KEYMODES_PATCH
-	{ MODKEY,                       XK_p,          spawn,                  {.v = dmenucmd } },
-	{ MODKEY|ShiftMask,             XK_Return,     spawn,                  {.v = termcmd } },
+	//{ MODKEY,                       XK_p,          spawn,                  {.v = dmenucmd } },
+	{ ShiftMask|ControlMask,        XK_t,          spawn,                  {.v = termcmd } },
 	#if RIODRAW_PATCH
 	{ MODKEY|ControlMask,           XK_p,          riospawnsync,           {.v = dmenucmd } },
 	{ MODKEY|ControlMask,           XK_Return,     riospawn,               {.v = termcmd } },
 	{ MODKEY,                       XK_s,          rioresize,              {0} },
 	#endif // RIODRAW_PATCH
-	{ MODKEY,                       XK_b,          togglebar,              {0} },
+	//{ MODKEY,                       XK_b,          togglebar,              {0} },
 	#if TOGGLETOPBAR_PATCH
 	{ MODKEY|ShiftMask,             XK_b,          toggletopbar,           {0} },
 	#endif // TOGGLETOPBAR_PATCH
@@ -1087,8 +1181,8 @@ static const Key keys[] = {
 	STACKKEYS(MODKEY,                              focus)
 	STACKKEYS(MODKEY|ShiftMask,                    push)
 	#else
-	{ MODKEY,                       XK_j,          focusstack,             {.i = +1 } },
-	{ MODKEY,                       XK_k,          focusstack,             {.i = -1 } },
+	//{ MODKEY,                       XK_j,          focusstack,             {.i = +1 } },
+	//{ MODKEY,                       XK_k,          focusstack,             {.i = -1 } },
 	#endif // STACKER_PATCH
 	#if FOCUSDIR_PATCH
 	{ MODKEY,                       XK_Left,       focusdir,               {.i = 0 } }, // left
@@ -1122,14 +1216,14 @@ static const Key keys[] = {
 	{ MODKEY|ControlMask,           XK_j,          pushdown,               {0} },
 	{ MODKEY|ControlMask,           XK_k,          pushup,                 {0} },
 	#endif // PUSH_PATCH / PUSH_NO_MASTER_PATCH
-	{ MODKEY,                       XK_i,          incnmaster,             {.i = +1 } },
-	{ MODKEY,                       XK_d,          incnmaster,             {.i = -1 } },
+	//{ MODKEY,                       XK_i,          incnmaster,             {.i = +1 } },
+	//{ MODKEY,                       XK_d,          incnmaster,             {.i = -1 } },
 	#if FLEXTILE_DELUXE_LAYOUT
 	{ MODKEY|ControlMask,           XK_i,          incnstack,              {.i = +1 } },
 	{ MODKEY|ControlMask,           XK_u,          incnstack,              {.i = -1 } },
 	#endif // FLEXTILE_DELUXE_LAYOUT
-	{ MODKEY,                       XK_h,          setmfact,               {.f = -0.05} },
-	{ MODKEY,                       XK_l,          setmfact,               {.f = +0.05} },
+	//{ MODKEY,                       XK_h,          setmfact,               {.f = -0.05} },
+	//{ MODKEY,                       XK_l,          setmfact,               {.f = +0.05} },
 	#if CFACTS_PATCH
 	{ MODKEY|ShiftMask,             XK_h,          setcfact,               {.f = +0.25} },
 	{ MODKEY|ShiftMask,             XK_l,          setcfact,               {.f = -0.25} },
@@ -1168,7 +1262,7 @@ static const Key keys[] = {
 	#if INSETS_PATCH
 	{ MODKEY|ShiftMask|ControlMask, XK_a,          updateinset,            {.v = &default_inset } },
 	#endif // INSETS_PATCH
-	{ MODKEY,                       XK_Return,     zoom,                   {0} },
+	//{ MODKEY,                       XK_Return,     zoom,                   {0} },
 	#if VANITYGAPS_PATCH
 	{ MODKEY|Mod4Mask,              XK_u,          incrgaps,               {.i = +1 } },
 	{ MODKEY|Mod4Mask|ShiftMask,    XK_u,          incrgaps,               {.i = -1 } },
@@ -1193,16 +1287,16 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_Tab,        view,                   {0} },
 	#endif // ALT_TAB_PATCH
 	#if SHIFTTAG_PATCH
-	{ MODKEY|ShiftMask,             XK_Left,       shifttag,               { .i = -1 } }, // note keybinding conflict with focusadjacenttag tagtoleft
-	{ MODKEY|ShiftMask,             XK_Right,      shifttag,               { .i = +1 } }, // note keybinding conflict with focusadjacenttag tagtoright
+	//{ MODKEY|ShiftMask,             XK_Left,       shifttag,               { .i = -1 } }, // note keybinding conflict with focusadjacenttag tagtoleft
+	{ MODKEY|ShiftMask|ControlMask, XK_w,          shifttag,               { .i = +1 } }, // note keybinding conflict with focusadjacenttag tagtoright
 	#endif // SHIFTTAG_PATCH
 	#if SHIFTTAGCLIENTS_PATCH
 	{ MODKEY|ShiftMask|ControlMask, XK_Left,       shifttagclients,        { .i = -1 } },
 	{ MODKEY|ShiftMask|ControlMask, XK_Right,      shifttagclients,        { .i = +1 } },
 	#endif // SHIFTTAGCLIENTS_PATCH
 	#if SHIFTVIEW_PATCH
-	{ MODKEY|ShiftMask,             XK_Tab,        shiftview,              { .i = -1 } },
-	{ MODKEY|ShiftMask,             XK_backslash,  shiftview,              { .i = +1 } },
+	//{ MODKEY|ShiftMask,             XK_Tab,        shiftview,              { .i = -1 } },
+	{ ShiftMask|ControlMask,        XK_w,          shiftview,              { .i = +1 } },
 	#endif // SHIFTVIEW_PATCH
 	#if SHIFTVIEW_CLIENTS_PATCH
 	{ MODKEY|Mod4Mask,              XK_Tab,        shiftviewclients,       { .i = -1 } },
@@ -1217,19 +1311,19 @@ static const Key keys[] = {
 	{ MODKEY|Mod4Mask|ShiftMask,    XK_Right,      shiftswaptags,          { .i = +1 } },
 	#endif // SHIFTSWAPTAGS_PATCH
 	#if BAR_WINTITLEACTIONS_PATCH
-	{ MODKEY|ControlMask,           XK_z,          showhideclient,         {0} },
+	{ MODKEY|ControlMask,           XK_m,          showhideclient,         {0} },
 	{ MODKEY|ControlMask,           XK_s,          unhideall,              {0} },
-	{ MODKEY|Mod1Mask,              XK_j,          focusstack,             {.i = +2 } }, // The +/-2 allows focusstack to also focus on hidden
-	{ MODKEY|Mod1Mask,              XK_k,          focusstack,             {.i = -2 } }, // i.e. minimized clients.
+	//{ MODKEY|Mod1Mask,              XK_j,          focusstack,             {.i = +2 } }, // The +/-2 allows focusstack to also focus on hidden
+	//{ MODKEY|Mod1Mask,              XK_k,          focusstack,             {.i = -2 } }, // i.e. minimized clients.
 	#endif // BAR_WINTITLEACTIONS_PATCH
-	{ MODKEY|ShiftMask,             XK_c,          killclient,             {0} },
+	{ MODKEY,                       XK_F4,         killclient,             {0} },
 	#if KILLUNSEL_PATCH
 	{ MODKEY|ShiftMask,             XK_x,          killunsel,              {0} },
 	#endif // KILLUNSEL_PATCH
 	#if SELFRESTART_PATCH
 	{ MODKEY|ShiftMask,             XK_r,          self_restart,           {0} },
 	#endif // SELFRESTART_PATCH
-	{ MODKEY|ShiftMask,             XK_q,          quit,                   {0} },
+	//{ MODKEY|ShiftMask,             XK_q,          quit,                   {0} },
 	#if RESTARTSIG_PATCH
 	{ MODKEY|ControlMask|ShiftMask, XK_q,          quit,                   {1} },
 	#endif // RESTARTSIG_PATCH
@@ -1245,9 +1339,9 @@ static const Key keys[] = {
 	#if XRDB_PATCH || XRESOURCES_PATCH
 	{ MODKEY|ShiftMask,             XK_F5,         xrdb,                   {.v = NULL } },
 	#endif // XRDB_PATCH | XRESOURCES_PATCH
-	{ MODKEY,                       XK_t,          setlayout,              {.v = &layouts[0]} },
-	{ MODKEY,                       XK_f,          setlayout,              {.v = &layouts[1]} },
-	{ MODKEY,                       XK_m,          setlayout,              {.v = &layouts[2]} },
+	//{ MODKEY,                       XK_t,          setlayout,              {.v = &layouts[0]} },
+	//{ MODKEY,                       XK_f,          setlayout,              {.v = &layouts[1]} },
+	//{ MODKEY,                       XK_m,          setlayout,              {.v = &layouts[2]} },
 	#if COLUMNS_LAYOUT
 	{ MODKEY,                       XK_c,          setlayout,              {.v = &layouts[3]} },
 	#endif // COLUMNS_LAYOUT
@@ -1262,17 +1356,17 @@ static const Key keys[] = {
 	{ MODKEY|Mod5Mask|Mod1Mask,     XK_Tab,        rotatelayoutaxis,       {.i = -4 } },   /* flextile, 4 = secondary stack axis */
 	{ MODKEY|ControlMask,           XK_Return,     mirrorlayout,           {0} },          /* flextile, flip master and stack areas */
 	#endif // FLEXTILE_DELUXE_LAYOUT
-	{ MODKEY,                       XK_space,      setlayout,              {0} },
-	{ MODKEY|ShiftMask,             XK_space,      togglefloating,         {0} },
+	//{ MODKEY,                       XK_space,      setlayout,              {0} },
+	//{ MODKEY|ShiftMask,             XK_space,      togglefloating,         {0} },
 	#if ALWAYSONTOP_PATCH
 	{ MODKEY|ShiftMask,             XK_space,      togglealwaysontop,      {0} },
 	#endif // ALWAYSONTOP_PATCH
 	#if MAXIMIZE_PATCH
-	{ MODKEY|ControlMask|ShiftMask, XK_h,          togglehorizontalmax,    {0} },
-	{ MODKEY|ControlMask|ShiftMask, XK_l,          togglehorizontalmax,    {0} },
-	{ MODKEY|ControlMask|ShiftMask, XK_j,          toggleverticalmax,      {0} },
-	{ MODKEY|ControlMask|ShiftMask, XK_k,          toggleverticalmax,      {0} },
-	{ MODKEY|ControlMask,           XK_m,          togglemax,              {0} },
+	//{ MODKEY|ControlMask|ShiftMask, XK_h,          togglehorizontalmax,    {0} },
+	//{ MODKEY|ControlMask|ShiftMask, XK_l,          togglehorizontalmax,    {0} },
+	//{ MODKEY|ControlMask|ShiftMask, XK_j,          toggleverticalmax,      {0} },
+	//{ MODKEY|ControlMask|ShiftMask, XK_k,          toggleverticalmax,      {0} },
+	{ MODKEY|ShiftMask,             XK_m,          togglemax,              {0} },
 	#endif // MAXIMIZE_PATCH
 	#if NO_MOD_BUTTONS_PATCH
 	{ MODKEY|ShiftMask,             XK_Escape,     togglenomodbuttons,     {0} },
@@ -1297,7 +1391,7 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_y,          togglefakefullscreen,   {0} },
 	#endif // FAKEFULLSCREEN_CLIENT_PATCH
 	#if FULLSCREEN_PATCH
-	{ MODKEY|ShiftMask,             XK_f,          fullscreen,             {0} },
+	{ 0,                            XK_F11,        fullscreen,             {0} },
 	#endif // FULLSCREEN_PATCH
 	#if STICKY_PATCH
 	{ MODKEY|ShiftMask,             XK_s,          togglesticky,           {0} },
@@ -1313,10 +1407,10 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_0,          view,                   {.ui = ~0 } },
 	{ MODKEY|ShiftMask,             XK_0,          tag,                    {.ui = ~0 } },
 	#endif // SCRATCHPAD_ALT_1_PATCH
-	{ MODKEY,                       XK_comma,      focusmon,               {.i = -1 } },
-	{ MODKEY,                       XK_period,     focusmon,               {.i = +1 } },
-	{ MODKEY|ShiftMask,             XK_comma,      tagmon,                 {.i = -1 } },
-	{ MODKEY|ShiftMask,             XK_period,     tagmon,                 {.i = +1 } },
+	//{ MODKEY,                       XK_comma,      focusmon,               {.i = -1 } },
+	//{ MODKEY,                       XK_period,     focusmon,               {.i = +1 } },
+	//{ MODKEY|ShiftMask,             XK_comma,      tagmon,                 {.i = -1 } },
+	//{ MODKEY|ShiftMask,             XK_period,     tagmon,                 {.i = +1 } },
 	#if FOCUSADJACENTTAG_PATCH
 	{ MODKEY,                       XK_Left,       viewtoleft,             {0} }, // note keybinding conflict with focusdir
 	{ MODKEY,                       XK_Right,      viewtoright,            {0} }, // note keybinding conflict with focusdir
@@ -1515,6 +1609,12 @@ static const Button buttons[] = {
 	#if BAR_STATUSBUTTON_PATCH
 	{ ClkButton,            0,                   Button1,        spawn,          {.v = dmenucmd } },
 	#endif // BAR_STATUSBUTTON_PATCH
+  #if BAR_ALSABUTTON_PATCH
+  { ClkAlsaButton,        0,                   Button1,        launch_alsa_slider, {0} },
+  #endif // BAR_ALSABUTTON_PATCH
+  #if BAR_DWMLOGO_PATCH
+  { ClkLogoButton,        0,                   Button1,        exitdwm,        {0} },
+  #endif // BAR_DWMLOGO_PATCH
 	{ ClkLtSymbol,          0,                   Button1,        setlayout,      {0} },
 	#if BAR_LAYOUTMENU_PATCH
 	{ ClkLtSymbol,          0,                   Button3,        layoutmenu,     {0} },

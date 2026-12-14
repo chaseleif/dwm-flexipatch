@@ -1,13 +1,47 @@
-static uint32_t prealpha(uint32_t p) {
-	uint8_t a = p >> 24u;
-	uint32_t rb = (a * (p & 0xFF00FFu)) >> 8u;
-	uint32_t g = (a * (p & 0x00FF00u)) >> 8u;
-	return (rb & 0xFF00FFu) | (g & 0x00FF00u) | (a << 24u);
+#if BAR_WINICON_MAPPING
+Picture
+geticonpropbymap(Window win, unsigned int *picw, unsigned int *pich)
+{
+	XClassHint ch = { NULL, NULL };
+	const char *path = NULL;
+	size_t i;
+	if (XGetClassHint(dpy, win, &ch)) {
+		if (ch.res_name) {
+			for (i=0;i<LENGTH(iconmap);++i) {
+				if (!strcmp(ch.res_name, iconmap[i].match)) {
+					path = iconmap[i].path;
+					break;
+				}
+			}
+			XFree(ch.res_name);
+		}
+		if (ch.res_class) {
+			if (!path)
+			for (i=0;i<LENGTH(iconmap);++i) {
+				if (!strcmp(ch.res_class, iconmap[i].match)) {
+					path = iconmap[i].path;
+					break;
+				}
+			}
+			XFree(ch.res_class);
+		}
+	}
+	if (!path)
+		return None;
+	return iconloader_loadfromfile(path, ICONSIZE, picw, pich);
 }
+#endif // BAR_WINICON_MAPPING
 
 Picture
 geticonprop(Window win, unsigned int *picw, unsigned int *pich)
 {
+#if BAR_WINICON_MAPPING
+	{
+		Picture ret = geticonpropbymap(win, picw, pich);
+		if (ret != None)
+			return ret;
+	}
+#endif // BAR_WINICON_MAPPING
 	int format;
 	unsigned long n, extra, *p = NULL;
 	Atom real;
@@ -57,67 +91,6 @@ geticonprop(Window win, unsigned int *picw, unsigned int *pich)
 	XFree(p);
 
 	return ret;
-}
-
-Picture
-drw_picture_create_resized(Drw *drw, char *src, unsigned int srcw, unsigned int srch, unsigned int dstw, unsigned int dsth) {
-	Pixmap pm;
-	Picture pic;
-	GC gc;
-
-	if (srcw <= (dstw << 1u) && srch <= (dsth << 1u)) {
-		XImage img = {
-			srcw, srch, 0, ZPixmap, src,
-			ImageByteOrder(drw->dpy), BitmapUnit(drw->dpy), BitmapBitOrder(drw->dpy), 32,
-			32, 0, 32,
-			0, 0, 0
-		};
-		XInitImage(&img);
-
-		pm = XCreatePixmap(drw->dpy, drw->root, srcw, srch, 32);
-		gc = XCreateGC(drw->dpy, pm, 0, NULL);
-		XPutImage(drw->dpy, pm, gc, &img, 0, 0, 0, 0, srcw, srch);
-		XFreeGC(drw->dpy, gc);
-
-		pic = XRenderCreatePicture(drw->dpy, pm, XRenderFindStandardFormat(drw->dpy, PictStandardARGB32), 0, NULL);
-		XFreePixmap(drw->dpy, pm);
-
-		XRenderSetPictureFilter(drw->dpy, pic, FilterBilinear, NULL, 0);
-		XTransform xf;
-		xf.matrix[0][0] = (srcw << 16u) / dstw; xf.matrix[0][1] = 0; xf.matrix[0][2] = 0;
-		xf.matrix[1][0] = 0; xf.matrix[1][1] = (srch << 16u) / dsth; xf.matrix[1][2] = 0;
-		xf.matrix[2][0] = 0; xf.matrix[2][1] = 0; xf.matrix[2][2] = 65536;
-		XRenderSetPictureTransform(drw->dpy, pic, &xf);
-	} else {
-		Imlib_Image origin = imlib_create_image_using_data(srcw, srch, (DATA32 *)src);
-		if (!origin) return None;
-		imlib_context_set_image(origin);
-		imlib_image_set_has_alpha(1);
-		Imlib_Image scaled = imlib_create_cropped_scaled_image(0, 0, srcw, srch, dstw, dsth);
-		imlib_free_image_and_decache();
-		if (!scaled) return None;
-		imlib_context_set_image(scaled);
-		imlib_image_set_has_alpha(1);
-
-		XImage img = {
-		    dstw, dsth, 0, ZPixmap, (char *)imlib_image_get_data_for_reading_only(),
-		    ImageByteOrder(drw->dpy), BitmapUnit(drw->dpy), BitmapBitOrder(drw->dpy), 32,
-		    32, 0, 32,
-		    0, 0, 0
-		};
-		XInitImage(&img);
-
-		pm = XCreatePixmap(drw->dpy, drw->root, dstw, dsth, 32);
-		gc = XCreateGC(drw->dpy, pm, 0, NULL);
-		XPutImage(drw->dpy, pm, gc, &img, 0, 0, 0, 0, dstw, dsth);
-		imlib_free_image_and_decache();
-		XFreeGC(drw->dpy, gc);
-
-		pic = XRenderCreatePicture(drw->dpy, pm, XRenderFindStandardFormat(drw->dpy, PictStandardARGB32), 0, NULL);
-		XFreePixmap(drw->dpy, pm);
-	}
-
-	return pic;
 }
 
 void
