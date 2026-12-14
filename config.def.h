@@ -952,8 +952,8 @@ static char dmenumon[8]; /* component of dmenucmd, manipulated in spawn() */
 #endif // NODMENU_PATCH
 static const char *dmenucmd[] = {
 	"dmenu_run",
-  /* non-standard option to center -c */
-  "-c",
+	/* non-standard option to center -c */
+	"-c",
 	#if !NODMENU_PATCH
 	"-m", dmenumon,
 	#endif // NODMENU_PATCH
@@ -1100,6 +1100,9 @@ ResourcePref resources[] = {
 #endif // XRESOURCES_PATCH
 
 #if BAR_ALSA_PATCH
+/* alsa device */
+static const char *alsamixer_device="default";
+static const char *alsacontrol_name="Master";
 /* padding between elements and window edge */
 static const int alsabar_hpad = 2;
 static const int alsabar_vpad = 4;
@@ -1112,9 +1115,6 @@ static const int alsabar_slider_width = 8;
 static const int alsabar_slider_height = 50;
 /* side length of mute box square */
 const int alsabar_muteboxsz = 10;
-/* alsa device */
-static const char *alsamixer_device="default";
-static const char *alsacontrol_name="Master";
 #endif // BAR_ALSA_PATCH
 #if CLOCK_CALENDAR_PATCH
 static const int calendar_scaling = 100; /* 100 is 100%, no scaling */
@@ -1130,23 +1130,23 @@ static const char *calendar_monthnames[] = {
 #endif // CLOCK_CALENDAR_PATCH
 
 static const char *scrotcmd[] = {
-  "/bin/bash", "-c",
+	"/bin/bash", "-c",
 	"/usr/bin/scrot ~/Pictures/%Y-%m-%d-%H%M%S.png", NULL
 };
 static const char *scrotselcmd[] = {
-  "/bin/bash", "-c",
+	"/bin/bash", "-c",
 	"/usr/bin/scrot --select --line width=2,color=#008A00,mode=edge "
 	"~/Pictures/%Y-%m-%d-%H%M%S.png", NULL
 };
 #if SESSION_MENU
 static const char *lockcmd[] = {
-  "/usr/bin/xscreensaver-command", "-lock", NULL
+	"/usr/bin/xscreensaver-command", "-lock", NULL
 };
 static const char *shutdowncmd[] = {
-  "/usr/bin/loginctl", "poweroff", NULL
+	"/usr/bin/loginctl", "poweroff", NULL
 };
 static const char *rebootcmd[] = {
-  "/usr/bin/loginctl", "reboot", NULL
+	"/usr/bin/loginctl", "reboot", NULL
 };
 #endif // SESSION_MENU
 static const Key keys[] = {
@@ -1154,9 +1154,9 @@ static const Key keys[] = {
 	{ 0,                            XK_Print,      spawn,                  {.v = scrotcmd } },
 	{ MODKEY,                       XK_Print,      spawn,                  {.v = scrotselcmd } },
 	{ 0,                            XK_Super_L,    spawn,                  {.v = dmenucmd } },
-  #if SESSION_MENU
+	#if SESSION_MENU
 	{ ControlMask|MODKEY,           XK_Delete,     spawn,                  {.v = lockcmd } },
-  #endif // SESSION_MENU
+	#endif // SESSION_MENU
 	#if KEYMODES_PATCH
 	{ MODKEY,                       XK_Escape,     setkeymode,             {.ui = COMMANDMODE} },
 	#endif // KEYMODES_PATCH
@@ -1606,12 +1606,12 @@ static const Command commands[] = {
 #endif //
 static const Button buttons[] = {
 	/* click                event mask           button          function        argument */
-  #if BAR_ALSABUTTON_PATCH
-  { ClkAlsaButton,        0,                   Button1,        launch_alsa_slider, {0} },
-  #endif // BAR_ALSABUTTON_PATCH
-  #if BAR_DWMLOGO_PATCH
-  { ClkLogoButton,        0,                   Button1,        exitdwm,        {0} },
-  #endif // BAR_DWMLOGO_PATCH
+	#if BAR_ALSA_PATCH
+	{ ClkAlsaButton,        0,                   Button1,        launch_alsa_slider, {0} },
+	#endif // BAR_ALSA_PATCH
+	#if BAR_DWMLOGO_PATCH
+	{ ClkLogoButton,        0,                   Button1,        exitdwm,        {0} },
+	#endif // BAR_DWMLOGO_PATCH
 	#if BAR_STATUSBUTTON_PATCH
 	{ ClkButton,            0,                   Button1,        spawn,          {.v = dmenucmd } },
 	#endif // BAR_STATUSBUTTON_PATCH
