@@ -466,6 +466,7 @@ static const char *launchericonfiles[] = {
   ICONROOT "slack.ff",
   ICONROOT "zoom-icon.ff"
 };
+static const int launchericonpad = 6;
 #undef ICONROOT
 #endif // BAR_LAUNCHERICON_PATCH
 

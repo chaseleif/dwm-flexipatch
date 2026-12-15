@@ -7,7 +7,7 @@ width_launcher(Bar *bar, BarArg *a)
 #if BAR_STATUS2D_PATCH
 		x += status2dtextlength(launchers[i].name) + lrpad;
 #elif BAR_LAUNCHERICON_PATCH
-		x += LAUNCHERICONSIZE + lrpad;
+		x += LAUNCHERICONSIZE + launchericonpad;
 #else
 		x += TEXTW(launchers[i].name);
 #endif // BAR_STATUS2D_PATCH | BAR_LAUNCHERICON_PATCH
@@ -34,7 +34,7 @@ draw_launcher(Bar *bar, BarArg *a)
 		}
 		if (launchericons[i] != None) {
 			XRenderComposite(drw->dpy, PictOpOver, launchericons[i], None, drw->picture, 0, 0, 0, 0, x, a->y, w, w);
-			x += w + lrpad;
+			x += w + launchericonpad;
 		}
 #else
 		w = TEXTW(launchers[i].name);
@@ -58,7 +58,7 @@ click_launcher(Bar *bar, Arg *arg, BarArg *a)
 #if BAR_STATUS2D_PATCH
 		x += status2dtextlength(launchers[i].name) + lrpad;
 #elif BAR_LAUNCHERICON_PATCH
-		x += LAUNCHERICONSIZE + lrpad;
+		x += LAUNCHERICONSIZE + launchericonpad;
 #else
 		x += TEXTW(launchers[i].name);
 #endif // BAR_STATUS2D_PATCH | BAR_LAUNCHERICON_PATCH
