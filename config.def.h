@@ -77,20 +77,16 @@ static const int dwmlogohpad            = 2;   /* horizontal padding of logo */
 #if BAR_ALSAICON_PATCH
 #define ALSAICONSIZE (bh-4) /* icon size */
 static const char alsaiconfile[] =
-"/usr/share/icons/"
-"cyberpunk-technotronic-icon-theme/apps/scalable/alsamixergui.svg";
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/alsamixergui.ff";
 #endif // BAR_ALSAICON_PATCH
 #if BAR_WINICON_PATCH
 #define ICONSIZE (bh-4)    /* icon size */
 #define ICONSPACING 4  /* space between icon and title */
 #endif // BAR_WINICON_PATCH
 #if BAR_WINICON_MAPPING
-#define ICONROOT "/usr/share/icons/" \
-                  "cyberpunk-technotronic-icon-theme/apps/scalable/"
 static const struct { const char *match; const char *path; } iconmap[] = {
-  { "st-256color", ICONROOT "st.svg" },
+  { "st-256color", "/usr/share/icons/cyberpunk-technotronic-icon-theme/st.ff" },
 };
-#undef ICONROOT
 #endif // BAR_WINICON_MAPPING
 #if FOCUSONCLICK_PATCH
 static const int focusonwheel            = 0;
@@ -462,13 +458,13 @@ static const Launcher launchers[] = {
 #endif // BAR_LAUNCHER_PATCH
 #if BAR_LAUNCHERICON_PATCH
 #define LAUNCHERICONSIZE (bh-4)
-#define ICONROOT "/usr/share/icons/cyberpunk-technotronic-icon-theme/apps/scalable"
+#define ICONROOT "/usr/share/icons/cyberpunk-technotronic-icon-theme/"
 static const char *launchericonfiles[] = {
-  ICONROOT "/st.svg",
-  ICONROOT "/librewolf.svg",
-  ICONROOT "/featherpad.svg",
-  ICONROOT "/slack.svg",
-  ICONROOT "/zoom-icon.svg"
+  ICONROOT "st.ff",
+  ICONROOT "librewolf.ff",
+  ICONROOT "featherpad.ff",
+  ICONROOT "slack.ff",
+  ICONROOT "zoom-icon.ff"
 };
 #undef ICONROOT
 #endif // BAR_LAUNCHERICON_PATCH
