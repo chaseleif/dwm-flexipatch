@@ -12,7 +12,7 @@ width_launcher(Bar *bar, BarArg *a)
 		x += TEXTW(launchers[i].name);
 #endif // BAR_STATUS2D_PATCH | BAR_LAUNCHERICON_PATCH
 	}
-	return x;
+	return x + 4; /* hardcode- add extra padding */
 }
 
 int
