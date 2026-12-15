@@ -196,36 +196,36 @@ static char c000000[]                    = "#000000"; // placeholder value
 
 static char normfgcolor[]                = "#009a00";
 static char normbgcolor[]                = "#222222";
-static char normbordercolor[]            = "#444444";
+static char normbordercolor[]            = "#39ff14";
 static char normfloatcolor[]             = "#db8fd9";
 
-static char selfgcolor[]                 = "#02c3f9";
+static char selfgcolor[]                 = "#00c169";
 static char selbgcolor[]                 = "#007a00";
-static char selbordercolor[]             = "#009a00";
+static char selbordercolor[]             = "#39ff14";
 static char selfloatcolor[]              = "#ec9fea";
 
 static char titlenormfgcolor[]           = "#009a00";
 static char titlenormbgcolor[]           = "#222222";
-static char titlenormbordercolor[]       = "#444444";
+static char titlenormbordercolor[]       = "#39ff14";
 static char titlenormfloatcolor[]        = "#db8fd9";
 
-static char titleselfgcolor[]            = "#02c3f8";
-static char titleselbgcolor[]            = "#007a00";
-static char titleselbordercolor[]        = "#005577";
+static char titleselfgcolor[]            = "#00c169";
+static char titleselbgcolor[]            = "#005a00";
+static char titleselbordercolor[]        = "#39ff14";
 static char titleselfloatcolor[]         = "#005577";
 
 static char tagsnormfgcolor[]            = "#009a00";
 static char tagsnormbgcolor[]            = "#222222";
-static char tagsnormbordercolor[]        = "#444444";
+static char tagsnormbordercolor[]        = "#39ff14";
 static char tagsnormfloatcolor[]         = "#db8fd9";
 
 static char tagsselfgcolor[]             = "#00c169";
 static char tagsselbgcolor[]             = "#005a00";
-static char tagsselbordercolor[]         = "#005577";
+static char tagsselbordercolor[]         = "#39ff14";
 static char tagsselfloatcolor[]          = "#005577";
 
-static char hidnormfgcolor[]             = "#343231";
-static char hidselfgcolor[]              = "#006a00";
+static char hidnormfgcolor[]             = "#006b00";
+static char hidselfgcolor[]              = "#002a00";
 static char hidnormbgcolor[]             = "#222222";
 static char hidselbgcolor[]              = "#222222";
 
