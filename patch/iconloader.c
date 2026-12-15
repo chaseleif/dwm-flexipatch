@@ -16,60 +16,135 @@ iconloader_loadfromfile(const char *path,
 {
 	if (!path)
 		return None;
-	Imlib_Image image;
-	DATA32 *data;
-	uint32_t *pixels;
+
+	uint32_t *pixels = NULL;
 	int w, h;
 	unsigned int icw, ich;
 	size_t i, count;
 	Picture icon;
 
-	image = imlib_load_image(path);
-	if (!image)
-		return None;
+// IF FARBFELD
+	{
+		FILE *iconfile = fopen(path, "rb");
+		if (!iconfile) {
+			fprintf(stderr, "iconloader: unable to open \"%s\n", path);
+			return None;
+		}
+		uint8_t header[16];
+		if (fread(header, 1, sizeof(header), iconfile) != sizeof(header) ||
+				memcmp(header, "farbfeld", 8) != 0) {
+//			fprintf(stderr, "iconloader: \"%s\" not a farbfeld image\n", path);
+			fclose(iconfile);
+//			return None;
+			goto loadimlib2file;
+		}
 
-	imlib_context_set_image(image);
-	w = imlib_image_get_width();
-	h = imlib_image_get_height();
-	count = (size_t)w * (size_t)h;
+		icw = w = ((uint32_t)header[8] << 24) |
+							((uint32_t)header[9] << 16) |
+							((uint32_t)header[10] << 8) |
+							(uint32_t)header[11];
+		ich = h = ((uint32_t)header[12] << 24) |
+							((uint32_t)header[13] << 16) |
+							((uint32_t)header[14] << 8) |
+							(uint32_t)header[15];
+		count = (size_t)w * (size_t)h;
 
-	if (w < 1 || h < 1 ||
-			(size_t)w > SIZE_MAX / (size_t)h ||
-			count > SIZE_MAX / sizeof(uint32_t)) {
-	 	imlib_free_image();
-		return None;
+		if (w < 1 || h < 1 ||
+				(size_t)w > SIZE_MAX / (size_t)h ||
+				count > SIZE_MAX / sizeof(uint32_t)) {
+			fclose(iconfile);
+			return None;
+		}
+
+		pixels = ecalloc(count, sizeof(uint32_t));
+		for (i=0;i<count;++i) {
+			uint8_t rgba[8];
+			if (fread(rgba, 1, sizeof(rgba), iconfile) != sizeof(rgba)) {
+				free(pixels);
+				fclose(iconfile);
+				fprintf(stderr, "iconloader: \"%s\" incomplete farbfeld file\n", path);
+				return None;
+			}
+
+			uint32_t r = ((uint32_t)rgba[0] << 8 | rgba[1]) >> 8;
+			uint32_t g = ((uint32_t)rgba[2] << 8 | rgba[3]) >> 8;
+			uint32_t b = ((uint32_t)rgba[4] << 8 | rgba[5]) >> 8;
+			uint32_t a = ((uint32_t)rgba[6] << 8 | rgba[7]) >> 8;
+
+			pixels[i] = prealpha((a << 24) | (r << 16) | (g << 8) | b);
+		}
+		fclose(iconfile);
+
+		if (w <= h) {
+			icw = (unsigned int)((uint64_t)w * size / h);
+			ich = size;
+		}
+		else {
+			icw = size;
+			ich = (unsigned int)((uint64_t)h * size / w);
+		}
+		if (!icw) icw = 1;
+		if (!ich) ich = 1;
+
+		*picw = icw;
+		*pich = ich;
+
+		icon = drw_picture_create_resized(drw, (char*)pixels,
+																		(unsigned int)w, (unsigned int)h, icw, ich);
+		goto loadedfarbfeld;
+// FARBFELD
 	}
+// IMLIB
+loadimlib2file:
+	{
+		DATA32 *data;
+		Imlib_Image image = imlib_load_image(path);
+		if (!image)
+			return None;
 
-	data = imlib_image_get_data_for_reading_only();
-	if (!data) {
- 		imlib_free_image();
-		return None;
+		imlib_context_set_image(image);
+		w = imlib_image_get_width();
+		h = imlib_image_get_height();
+		count = (size_t)w * (size_t)h;
+
+		if (w < 1 || h < 1 ||
+				(size_t)w > SIZE_MAX / (size_t)h ||
+				count > SIZE_MAX / sizeof(uint32_t)) {
+			imlib_free_image();
+			return None;
+		}
+
+		data = imlib_image_get_data_for_reading_only();
+		if (!data) {
+			imlib_free_image();
+			return None;
+		}
+
+		pixels = ecalloc(count, sizeof(uint32_t));
+		for (i=0;i<count;++i) {
+			pixels[i] = prealpha(data[i]);
+		}
+
+		if (w <= h) {
+			icw = (unsigned int)((uint64_t)w * size / h);
+			ich = size;
+		}
+		else {
+			icw = size;
+			ich = (unsigned int)((uint64_t)h * size / w);
+		}
+		if (!icw) icw = 1;
+		if (!ich) ich = 1;
+		*picw = icw;
+		*pich = ich;
+
+		icon = drw_picture_create_resized(drw, (char*)pixels,
+																		(unsigned int)w, (unsigned int)h, icw, ich);
+
+		imlib_free_image();
 	}
-
-	pixels = ecalloc(count, sizeof(uint32_t));
-	for (i=0;i<count;++i) {
-		pixels[i] = prealpha(data[i]);
-	}
-
-	if (w <= h) {
-		icw = (unsigned int)((uint64_t)w * size / h);
-		ich = size;
-	}
-	else {
-		icw = size;
-		ich = (unsigned int)((uint64_t)h * size / w);
-	}
-	if (!icw) icw = 1;
-	if (!ich) ich = 1;
-	*picw = icw;
-	*pich = ich;
-
-	icon = drw_picture_create_resized(drw, (char*)pixels,
-																	(unsigned int)w, (unsigned int)h, icw, ich);
-
+loadedfarbfeld:
 	free(pixels);
-	imlib_free_image();
-
 	return icon;
 }
 
