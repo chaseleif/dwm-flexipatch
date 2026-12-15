@@ -75,7 +75,7 @@
 #define Button7                 7
 #define Button8                 8
 #define Button9                 9
-#define NUMTAGS                 9
+#define NUMTAGS                 3
 #define NUMVIEWHIST             NUMTAGS
 #define BARRULES                20
 #if TAB_PATCH
@@ -1069,6 +1069,11 @@ applyrules(Client *c)
 	#else
 	c->tags = c->tags & TAGMASK ? c->tags & TAGMASK : c->mon->tagset[c->mon->seltags];
 	#endif // EMPTYVIEW_PATCH
+	#if TAGACTIVEVIEW_PATCH
+	const unsigned int view = c->mon->tagset[c->mon->seltags];
+	if (view)
+		c->tags = 1u << __builtin_ctz(view);
+	#endif // TAGACTIVEVIEW_PATCH
 }
 
 int
