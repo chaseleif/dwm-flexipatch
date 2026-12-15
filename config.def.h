@@ -75,12 +75,12 @@ static const int dwmlogovpad            = 2;   /* vertical padding of logo */
 static const int dwmlogohpad            = 2;   /* horizontal padding of logo */
 #endif // BAR_DWMLOGO_PATCH
 #if BAR_ALSAICON_PATCH
-#define ALSAICONSIZE (bh-4) /* icon size */
+#define ALSAICONSIZE 21 /* icon size */
 static const char alsaiconfile[] =
 	"/usr/share/icons/cyberpunk-technotronic-icon-theme/alsamixergui.ff";
 #endif // BAR_ALSAICON_PATCH
 #if BAR_WINICON_PATCH
-#define ICONSIZE (bh-4)    /* icon size */
+#define ICONSIZE 21    /* icon size */
 #define ICONSPACING 4  /* space between icon and title */
 #endif // BAR_WINICON_PATCH
 #if BAR_WINICON_MAPPING
@@ -457,7 +457,7 @@ static const Launcher launchers[] = {
 };
 #endif // BAR_LAUNCHER_PATCH
 #if BAR_LAUNCHERICON_PATCH
-#define LAUNCHERICONSIZE (bh-4)
+#define LAUNCHERICONSIZE 21
 #define ICONROOT "/usr/share/icons/cyberpunk-technotronic-icon-theme/"
 static const char *launchericonfiles[] = {
   ICONROOT "st.ff",
