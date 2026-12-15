@@ -188,7 +188,7 @@ static void (*bartabmonfns[])(Monitor *) = { NULL /* , customlayoutfn */ };
 #if BAR_PANGO_PATCH
 static const char font[]                 = "monospace 10";
 #else
-static const char *fonts[]               = { "monospace:size=16" };
+static const char *fonts[]               = { "monospace:style=Bold:size=16" };
 #endif // BAR_PANGO_PATCH
 static const char dmenufont[]            = "monospace:size=16";
 
@@ -199,8 +199,8 @@ static char normbgcolor[]                = "#222222";
 static char normbordercolor[]            = "#444444";
 static char normfloatcolor[]             = "#db8fd9";
 
-static char selfgcolor[]                 = "#00c169";
-static char selbgcolor[]                 = "#00ba00";
+static char selfgcolor[]                 = "#02c3f9";
+static char selbgcolor[]                 = "#007a00";
 static char selbordercolor[]             = "#009a00";
 static char selfloatcolor[]              = "#ec9fea";
 
