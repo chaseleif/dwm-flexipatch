@@ -85,7 +85,7 @@ static const char alsaiconfile[] =
 #endif // BAR_WINICON_PATCH
 #if BAR_WINICON_MAPPING
 static const struct { const char *match; const char *path; } iconmap[] = {
-  { "st-256color", "/usr/share/icons/cyberpunk-technotronic-icon-theme/st.ff" },
+	{ "st-256color", "/usr/share/icons/cyberpunk-technotronic-icon-theme/st.ff" },
 };
 #endif // BAR_WINICON_MAPPING
 #if FOCUSONCLICK_PATCH
@@ -1152,7 +1152,7 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_Print,      spawn,                  {.v = scrotselcmd } },
 	{ 0,                            XK_Super_L,    spawn,                  {.v = dmenucmd } },
 	#if SESSION_MENU
-	{ ControlMask|MODKEY,           XK_Delete,     spawn,                  {.v = lockcmd } },
+	{ ControlMask|MODKEY,           XK_Delete,     exitdwm,                {0} },
 	#endif // SESSION_MENU
 	#if KEYMODES_PATCH
 	{ MODKEY,                       XK_Escape,     setkeymode,             {.ui = COMMANDMODE} },
@@ -1607,7 +1607,7 @@ static const Button buttons[] = {
 	{ ClkAlsaButton,        0,                   Button1,        launch_alsa_slider, {0} },
 	#endif // BAR_ALSA_PATCH
 	#if BAR_DWMLOGO_PATCH
-	{ ClkLogoButton,        0,                   Button1,        exitdwm,        {0} },
+	{ ClkLogoButton,        0,                   Button1,        spawn,          {.v = lockcmd } },
 	#endif // BAR_DWMLOGO_PATCH
 	#if BAR_STATUSBUTTON_PATCH
 	{ ClkButton,            0,                   Button1,        spawn,          {.v = dmenucmd } },
