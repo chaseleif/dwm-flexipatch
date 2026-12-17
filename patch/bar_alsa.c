@@ -126,7 +126,6 @@ int click_alsabar(Bar *bar, Arg *arg, BarArg *a) {
 }
 
 #if BAR_ALSASLIDER_PATCH
-
 void launch_alsa_slider(const Arg *arg) {
 	if (!mixer)
 		return;
@@ -163,6 +162,7 @@ void launch_alsa_slider(const Arg *arg) {
 	slider_callback.val_fn = &alsa_slidervolchange;
 	run_slider(x, y, alsavol, alsamin, alsamax, alsamuted);
 }
+
 int alsa_togglemute() {
 	if (alsamuted >= 0) {
 		alsamuted = !alsamuted;
@@ -174,6 +174,7 @@ int alsa_togglemute() {
 	}
 	return alsamuted;
 }
+
 int alsa_slidervolchange(long volume) {
 	const int err = snd_mixer_selem_set_playback_volume_all(elem, volume);
 	if (err < 0) {
