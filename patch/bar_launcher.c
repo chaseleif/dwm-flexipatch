@@ -29,7 +29,7 @@ draw_launcher(Bar *bar, BarArg *a)
 				iconloader_loadfromfile(launchericonfiles[i], ICONSIZE, &picw, &pich);
 		}
 		if (launchericons[i] != None) {
-			XRenderComposite(drw->dpy, PictOpOver, launchericons[i], None, drw->picture, 0, 0, 0, 0, x, a->y, w, w);
+			XRenderComposite(drw->dpy, PictOpOver, launchericons[i], None, drw->picture, 0, 0, 0, 0, x, (a->h - ICONSIZE) / 2, w, w);
 			x += w + ICONSPACING;
 		}
 #elif BAR_STATUS2D_PATCH

@@ -148,7 +148,11 @@ updatesystrayicongeom(Client *i, int w, int h)
 	if (!systray)
 		return;
 
+	#ifdef ICONSIZE
+	int icon_height = ICONSIZE;
+	#else
 	int icon_height = systray->h;
+	#endif // ICONSIZE
 	if (i) {
 		i->h = icon_height;
 		if (w == h)

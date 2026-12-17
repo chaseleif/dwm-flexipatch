@@ -8,6 +8,7 @@ static int alsaslider_y = 0;
 #if BAR_ALSAICON_PATCH
 static Picture alsaicon = None;
 static int alsaiconwidth = 0;
+static int alsaiconheight = 0;
 #else
 static char alsatext[8];
 #endif // BAR_ALSAICON_PATCH
@@ -64,6 +65,7 @@ void setalsaicon() {
 	unsigned int picw, pich;
 	alsaicon = iconloader_loadfromfile(alsaiconfile, ICONSIZE, &picw, &pich);
 	alsaiconwidth = (int)picw;
+	alsaiconheight = (int)pich;
 }
 int width_alsabar(Bar *bar, BarArg *a) {
 	return alsaiconwidth;
@@ -107,7 +109,7 @@ int draw_alsabar(Bar *bar, BarArg *a) {
 #if BAR_ALSAICON_PATCH
 	if (alsaicon == None)
 		return 0;
-	XRenderComposite(drw->dpy, PictOpOver, alsaicon, None, drw->picture, 0, 0, 0, 0, a->x, a->y, a->w, a->h);
+	XRenderComposite(drw->dpy, PictOpOver, alsaicon, None, drw->picture, 0, 0, 0, 0, a->x, (a->h - alsaiconheight) / 2, a->w, a->h);
 	return alsaiconwidth + ICONSPACING;
 #else
 	update_alsatext();
