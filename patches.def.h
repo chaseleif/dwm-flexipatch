@@ -18,7 +18,7 @@
  * In the bar, we can either display the volume as text or icon.
  * To use the icon instead of the bar, additionally enable BAR_ALSAICON_PATCH.
  *
- * To enable a slider adjustment popup window, enable BAR_ALSABUTTON_PATCH.
+ * To enable a slider adjustment popup window, enable BAR_ALSASLIDER_PATCH.
  * Clicking the plugin in the bar will open a slider to adjust the volume.
  *
  * NOTE: Requires correct selection of ALSA device and control.
@@ -39,7 +39,7 @@
 
 /* This patch depends on BAR_ALSA_PATCH and enables a popup slider to adjust volume.
  */
-#define BAR_ALSABUTTON_PATCH 1
+#define BAR_ALSASLIDER_PATCH 1
 
 /* Enhanced taskbar that shows the titles of all visible windows in the status bar
  * and allows focus / hiding / unhiding of windows by clicking on the status bar.
@@ -1284,6 +1284,11 @@
  * https://dwm.suckless.org/patches/sizehints/
  */
 #define SIZEHINTS_ISFREESIZE_PATCH 0
+
+/* Some patches may make use of a slider window for input.
+ * This patch is auto-enabled when such a patch is enabled above.
+ */
+#define SLIDER_PATCH BAR_ALSASLIDER_PATCH
 
 /* In a multi-head setup monitor 0 is by default the primary screen, with the left and right
  * screen being monitor 1 and 2 respectively. This patch sorts screens left to right (or
