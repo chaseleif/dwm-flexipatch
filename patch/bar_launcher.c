@@ -4,10 +4,10 @@ width_launcher(Bar *bar, BarArg *a)
 	int i, x = 0;
 
 	for (i = 0; i < LENGTH(launchers); i++) {
-#if BAR_STATUS2D_PATCH
+#if BAR_LAUNCHERICON_PATCH
+		x += ICONSIZE + ICONSPACING;
+#elif BAR_STATUS2D_PATCH
 		x += status2dtextlength(launchers[i].name) + lrpad;
-#elif BAR_LAUNCHERICON_PATCH
-		x += LAUNCHERICONSIZE + launchericonpad;
 #else
 		x += TEXTW(launchers[i].name);
 #endif // BAR_STATUS2D_PATCH | BAR_LAUNCHERICON_PATCH
@@ -21,21 +21,21 @@ draw_launcher(Bar *bar, BarArg *a)
 	int i, x = a->x, w = 0;
 
 	for (i = 0; i < LENGTH(launchers); i++) {
-#if BAR_STATUS2D_PATCH
-		w = status2dtextlength(launchers[i].name);
-		drawstatusbar(a, launchers[i].name);
-		a->x += w + lrpad;
-#elif BAR_LAUNCHERICON_PATCH
-		w = LAUNCHERICONSIZE;
+#if BAR_LAUNCHERICON_PATCH
+		w = ICONSIZE;
 		if (launchericons[i] == None) {
 			unsigned int picw, pich;
 			launchericons[i] =
-				iconloader_loadfromfile(launchericonfiles[i], LAUNCHERICONSIZE, &picw, &pich);
+				iconloader_loadfromfile(launchericonfiles[i], ICONSIZE, &picw, &pich);
 		}
 		if (launchericons[i] != None) {
 			XRenderComposite(drw->dpy, PictOpOver, launchericons[i], None, drw->picture, 0, 0, 0, 0, x, a->y, w, w);
-			x += w + launchericonpad;
+			x += w + ICONSPACING;
 		}
+#elif BAR_STATUS2D_PATCH
+		w = status2dtextlength(launchers[i].name);
+		drawstatusbar(a, launchers[i].name);
+		a->x += w + lrpad;
 #else
 		w = TEXTW(launchers[i].name);
 		drw_text(drw, x, a->y, w, bh, lrpad / 2, launchers[i].name, 0, True);
@@ -55,10 +55,10 @@ click_launcher(Bar *bar, Arg *arg, BarArg *a)
 	int i, x = 0;
 
 	for (i = 0; i < LENGTH(launchers); i++) {
-#if BAR_STATUS2D_PATCH
+#if BAR_LAUNCHERICON_PATCH
+		x += ICONSIZE + ICONSPACING;
+#elif BAR_STATUS2D_PATCH
 		x += status2dtextlength(launchers[i].name) + lrpad;
-#elif BAR_LAUNCHERICON_PATCH
-		x += LAUNCHERICONSIZE + launchericonpad;
 #else
 		x += TEXTW(launchers[i].name);
 #endif // BAR_STATUS2D_PATCH | BAR_LAUNCHERICON_PATCH

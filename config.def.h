@@ -75,14 +75,13 @@ static const int dwmlogovpad            = 2;   /* vertical padding of logo */
 static const int dwmlogohpad            = 2;   /* horizontal padding of logo */
 #endif // BAR_DWMLOGO_PATCH
 #if BAR_ALSAICON_PATCH
-#define ALSAICONSIZE 21 /* icon size */
 static const char alsaiconfile[] =
 	"/usr/share/icons/cyberpunk-technotronic-icon-theme/alsamixergui.ff";
 #endif // BAR_ALSAICON_PATCH
-#if BAR_WINICON_PATCH
+#if BAR_WINICON_PATCH || BAR_ALSAICON_PATCH || BAR_LAUNCHERICON_PATCH
 #define ICONSIZE 21    /* icon size */
 #define ICONSPACING 4  /* space between icon and title */
-#endif // BAR_WINICON_PATCH
+#endif // BAR_WINICON_PATCH | BAR_ALSAICON_PATCH | BAR_LAUNCHERICON_PATCH
 #if BAR_WINICON_MAPPING
 static const struct { const char *match; const char *path; } iconmap[] = {
 	{ "st-256color", "/usr/share/icons/cyberpunk-technotronic-icon-theme/st.ff" },
@@ -457,7 +456,6 @@ static const Launcher launchers[] = {
 };
 #endif // BAR_LAUNCHER_PATCH
 #if BAR_LAUNCHERICON_PATCH
-#define LAUNCHERICONSIZE 21
 #define ICONROOT "/usr/share/icons/cyberpunk-technotronic-icon-theme/"
 static const char *launchericonfiles[] = {
   ICONROOT "st.ff",
@@ -466,7 +464,6 @@ static const char *launchericonfiles[] = {
   ICONROOT "slack.ff",
   ICONROOT "zoom-icon.ff"
 };
-static const int launchericonpad = 6;
 #undef ICONROOT
 #endif // BAR_LAUNCHERICON_PATCH
 
