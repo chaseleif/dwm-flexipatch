@@ -75,6 +75,8 @@ static const int dwmlogovpad            = 2;   /* vertical padding of logo */
 static const int dwmlogohpad            = 2;   /* horizontal padding of logo */
 #endif // BAR_DWMLOGO_PATCH
 #if BAR_ALSAICON_PATCH
+static const char alsaiconerror[] =
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/audio-volume-error.ff";
 static const char alsaiconmuted[] =
 	"/usr/share/icons/cyberpunk-technotronic-icon-theme/audio-volume-muted.ff";
 static const char alsaiconlow[] =

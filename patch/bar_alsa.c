@@ -67,14 +67,20 @@ void setalsaicon() {
 	if (alsaicon != None)
 		iconloader_free(alsaicon);
 	unsigned int picw, pich;
-	if (!alsamuted)
-		alsaicon = iconloader_loadfromfile(alsaiconmuted, ICONSIZE, &picw, &pich);
-	else if (alsavol < 40)
-		alsaicon = iconloader_loadfromfile(alsaiconlow, ICONSIZE, &picw, &pich);
-	else if (alsavol < 70)
-		alsaicon = iconloader_loadfromfile(alsaiconmed, ICONSIZE, &picw, &pich);
-	else
-		alsaicon = iconloader_loadfromfile(alsaiconhigh, ICONSIZE, &picw, &pich);
+	if (!mixer || alsamax == alsamin) {
+		alsaicon = iconloader_loadfromfile(alsaiconerror, ICONSIZE, &picw, &pich);
+	}
+	else {
+		const int pct = (int)((alsavol-alsamin)*100/(alsamax-alsamin));
+		if (!alsamuted)
+			alsaicon = iconloader_loadfromfile(alsaiconmuted, ICONSIZE, &picw, &pich);
+		else if (pct < 40)
+			alsaicon = iconloader_loadfromfile(alsaiconlow, ICONSIZE, &picw, &pich);
+		else if (pct < 70)
+			alsaicon = iconloader_loadfromfile(alsaiconmed, ICONSIZE, &picw, &pich);
+		else
+			alsaicon = iconloader_loadfromfile(alsaiconhigh, ICONSIZE, &picw, &pich);
+	}
 	alsaiconwidth = (int)picw;
 	alsaiconheight = (int)pich;
 }
@@ -192,6 +198,7 @@ int alsa_slidervolchange(long volume) {
 		fprintf(stderr, "ALSA mixer operation failed: %s\n", snd_strerror(err));
 		return 1;
 	}
+	alsavol = volume;
 	#if BAR_ALSAICON_PATCH
 	setalsaicon();
 	drawbars();
