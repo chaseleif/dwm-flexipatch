@@ -131,6 +131,7 @@ void toggle_xlock(const Arg *arg) {
 	xlocktogglestate = !xlocktogglestate;
 #if BAR_XLOCKTOGGLEICON_PATCH
 	setxlocktoggleicon();
+	drawbars();
 #else
 	update_xlocktoggletext();
 #endif // BAR_XLOCKTOGGLEICON_PATCH

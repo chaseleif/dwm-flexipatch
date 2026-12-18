@@ -171,6 +171,10 @@ int alsa_togglemute() {
 			fprintf(stderr, "ALSA mixer operation failed: %s\n", snd_strerror(err));
 			alsamuted = -1;
 		}
+		#if BAR_ALSAICON_PATCH
+		setalsaicon();
+		drawbars();
+		#endif // BAR_ALSAICON_PATCH
 	}
 	return alsamuted;
 }
@@ -181,7 +185,10 @@ int alsa_slidervolchange(long volume) {
 		fprintf(stderr, "ALSA mixer operation failed: %s\n", snd_strerror(err));
 		return 1;
 	}
-	#if !BAR_ALSAICON_PATCH
+	#if BAR_ALSAICON_PATCH
+	setalsaicon();
+	drawbars();
+	#else
 	update_alsatext();
 	drawbars();
 	#endif // BAR_ALSAICON_PATCH
