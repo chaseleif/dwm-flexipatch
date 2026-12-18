@@ -68,9 +68,8 @@ void getbrightness() {
 	Atom backlight = XInternAtom(dpy, "Backlight", True);
 	if (!res || backlight == None) {
 		fprintf(stderr, "getbrightness: No RandR Backlight property found\n");
-		goto done;
 	}
-	for (int i = 0; i < res->noutput; ++i) {
+	else for (int i = 0; i < res->noutput; ++i) {
 		RROutput output = res->outputs[i];
 		oi = XRRGetOutputInfo(dpy, res, output);
 		if (!oi || oi->connection != RR_Connected) {
@@ -121,7 +120,7 @@ void getbrightness() {
 		screenbrightness = (int)(100.0f * (current - min) / (max - min));
 		goto done;
 	}
-	for (int i=0;i<res->ncrtc;++i) {
+	if (res) for (int i=0;i<res->ncrtc;++i) {
 		RRCrtc crtc = res->crtcs[i];
 		info = XRRGetCrtcInfo(dpy, res, crtc);
 		if (!info)
@@ -172,10 +171,8 @@ int setbrightness(long brightness) {
 	Atom backlight = XInternAtom(dpy, "Backlight", True);
 	if (!res || backlight == None) {
 		fprintf(stderr, "setbrightness: No RandR Backlight property found\n");
-		ret = 1;
-		goto done;
 	}
-	for (int i = 0; i < res->noutput; ++i) {
+	else for (int i = 0; i < res->noutput; ++i) {
 		RROutput output = res->outputs[i];
 		oi = XRRGetOutputInfo(dpy, res, output);
 		if (!oi || oi->connection != RR_Connected) {
@@ -231,7 +228,7 @@ int setbrightness(long brightness) {
 		XFlush(dpy);
 		goto done;
 	}
-	for (int i=0;i<res->ncrtc;++i) {
+	if (res) for (int i=0;i<res->ncrtc;++i) {
 		RRCrtc crtc = res->crtcs[i];
 		info = XRRGetCrtcInfo(dpy, res, crtc);
 		if (!info)
@@ -262,6 +259,9 @@ int setbrightness(long brightness) {
 		}
 		XRRFreeCrtcInfo(info);
 		info = NULL;
+	}
+	else {
+		ret = 1;
 	}
 done:
 	if (info)
