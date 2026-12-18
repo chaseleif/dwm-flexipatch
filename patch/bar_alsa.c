@@ -18,6 +18,20 @@ static int alsaiconheight = 0;
 static char alsatext[16] = "alsa";
 static int alsatext_int = 200;
 #endif // BAR_ALSAICON_PATCH
+/* retry to init the bar:
+we try to init the alsabar icon/text in dwm.c before run()
+this will work in some systems but others may not be able to init yet
+we can set a count of times to retry the connection to set bar text/icon
+In the draw function:
+	if the values are not set (alsatext_int==200 or alsaiconfile==erroricon)
+	and
+	if the number of retries is positive
+		then we decrement the retry count and attempt init again
+I didn't need this on my desktop, I needed 2 reiries on my laptop.
+If it inits before run() in dwm then this doesn't affect anything.
+Once it has been set this does nothing.
+*/
+static int alsaretriesleft = 5;
 
 void open_alsa() {
 	if (mixer)
@@ -74,28 +88,7 @@ void open_alsa() {
 	}
 }
 
-void close_alsa() {
-	if (!mixer)
-		return;
-	snd_mixer_close(mixer);
-	elem = NULL;
-	mixer = NULL;
-}
-
-void free_alsa() {
-	close_alsa();
-#if BAR_ALSAICON_PATCH
-	if (alsaicon == None)
-		return;
-
-	free_icon(alsaicon);
-	alsaicon = None;
-	alsaiconfile = NULL;
-	alsaiconwidth = 0;
-#endif // BAR_ALSAICON_PATCH
-}
-
-void update_alsabar() {
+int set_alsabar() {
 #if BAR_ALSAICON_PATCH
 	const char *loadiconfile;
 	unsigned int picw, pich;
@@ -116,7 +109,7 @@ void update_alsabar() {
 	}
 
 	if (loadiconfile == alsaiconfile)
-		return;
+		return 1;
 
 	if (alsaiconfile)
 		free_icon(alsaicon);
@@ -127,24 +120,49 @@ void update_alsabar() {
 	alsaiconheight = (int)pich;
 #else
 	if (alsamax == alsamin)
-		return;
+		return 1;
 
 	const int pct = (int)((alsavol-alsamin)*100/(alsamax-alsamin));
 	if (alsamuted) {
 		if (pct == alsatext_int)
-			return;
+			return 1;
 		alsatext_int = pct;
 		snprintf(alsatext, sizeof(alsatext), "%d%%", pct);
 	}
 	else {
 		if (pct * -1 == alsatext_int)
-			return;
+			return 1;
 		alsatext_int = pct * -1;
 		snprintf(alsatext, sizeof(alsatext), "(%d%%)", pct);
 	}
 #endif // BAR_ALSAICON_PATCH
+	return 0;
+}
 
-	drawbars();
+void close_alsa() {
+	if (!mixer)
+		return;
+	snd_mixer_close(mixer);
+	elem = NULL;
+	mixer = NULL;
+}
+
+void free_alsabar() {
+	close_alsa();
+#if BAR_ALSAICON_PATCH
+	if (alsaicon == None)
+		return;
+
+	free_icon(alsaicon);
+	alsaicon = None;
+	alsaiconfile = NULL;
+	alsaiconwidth = 0;
+#endif // BAR_ALSAICON_PATCH
+}
+
+void update_alsabar() {
+	if (!set_alsabar())
+		drawbars();
 }
 
 int width_alsabar(Bar *bar, BarArg *a) {
@@ -162,11 +180,23 @@ int draw_alsabar(Bar *bar, BarArg *a) {
 #endif // BAR_ALSASLIDER_PATCH
 
 #if BAR_ALSAICON_PATCH
+	if (alsaiconfile == alsaiconerror && alsaretriesleft > 0) {
+		--alsaretriesleft;
+		open_alsa();
+		set_alsabar();
+		close_alsa();
+	}
 	if (alsaicon == None)
 		return alsaiconwidth;
 	draw_icon(drw, a->x, (a->h - alsaiconheight) / 2, a->w, a->h, alsaicon);
 	return alsaiconwidth + ICONSPACING;
 #else
+	if (alsatext_int == 200 && alsaretriesleft > 0) {
+		--alsaretriesleft;
+		open_alsa();
+		set_alsabar();
+		close_alsa();
+	}
 	return drw_text(drw, a->x, a->y, a->w, a->h, lrpad / 2, alsatext, 0, True);
 #endif // BAR_ALSAICON_PATCH
 }

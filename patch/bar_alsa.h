@@ -4,8 +4,9 @@
 #endif // BAR_ALSAICON_PATCH
 
 static void open_alsa();
+static int set_alsabar();
 static void close_alsa();
-static void free_alsa();
+static void free_alsabar();
 static void update_alsabar();
 static int width_alsabar(Bar *bar, BarArg *a);
 static int draw_alsabar(Bar *bar, BarArg *a);

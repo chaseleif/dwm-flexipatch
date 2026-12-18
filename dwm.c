@@ -1349,7 +1349,7 @@ cleanup(void)
 	size_t i;
 
 	#if BAR_ALSA_PATCH && BAR_ALSAICON_PATCH
-	free_alsa();
+	free_alsabar();
 	#endif // BAR_ALSA_PATCH | BAR_ALSAICON_PATCH
 	#if ALT_TAB_PATCH
 	alttabend();
@@ -5627,7 +5627,7 @@ main(int argc, char *argv[])
 	#endif
 	#if BAR_ALSA_PATCH
 	open_alsa();
-	update_alsabar();
+	set_alsabar();
 	close_alsa();
 	#endif
 	run();
