@@ -27,7 +27,8 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 	const int chkbox_y = pcttext_y + mutetext_h + ICONSPACING;
 	const int mutetext_x = (width - mutetext_w)/2;
 	const int mutetext_y = chkbox_y + chkbox_w + alsabar_vpad;
-	const int height = mutetext_y + mutetext_h + alsabar_vpad;
+	const int height = (slider_callback.chkbox_fn)?
+										mutetext_y + mutetext_h + alsabar_vpad : pcttext_y + pcttext_h;
 
 	/* prepare the window */
 	int borderwidth = 0;

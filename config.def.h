@@ -78,6 +78,10 @@ static const int dwmlogohpad            = 2;   /* horizontal padding of logo */
 static const char alsaiconfile[] =
 	"/usr/share/icons/cyberpunk-technotronic-icon-theme/alsamixergui.ff";
 #endif // BAR_ALSAICON_PATCH
+#if BAR_BRIGHTNESSICON_PATCH
+static const char brightnessiconfile[] =
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/brightness.ff";
+#endif // BAR_BRIGHTNESSICON_PATCH
 #if BAR_WINICON_PATCH || BAR_ALSAICON_PATCH || BAR_LAUNCHERICON_PATCH
 #define ICONSIZE 21    /* icon size */
 #define ICONSPACING 4  /* space between icon and title */
@@ -625,6 +629,9 @@ static const BarRule barrules[] = {
 	#if BAR_ALSA_PATCH
 	{ -1,        0,     BAR_ALIGN_RIGHT,  width_alsabar,            draw_alsabar,           click_alsabar,           NULL,                    "alsabar" },
 	#endif // BAR_ALSA_PATCH
+	#if BAR_BRIGHTNESS_PATCH
+	{ -1,        0,     BAR_ALIGN_RIGHT,  width_brightnessbar,      draw_brightnessbar,     click_brightnessbar,     NULL,                    "brightnessbar" },
+	#endif // BAR_BRIGHTNESS_PATCH
 	#if BAR_STATUSBUTTON_PATCH
 	{ -1,        0,     BAR_ALIGN_LEFT,   width_stbutton,           draw_stbutton,          click_stbutton,          NULL,                    "statusbutton" },
 	#endif // BAR_STATUSBUTTON_PATCH
@@ -1603,6 +1610,9 @@ static const Button buttons[] = {
 	#if BAR_ALSA_PATCH
 	{ ClkAlsaButton,        0,                   Button1,        launch_alsa_slider, {0} },
 	#endif // BAR_ALSA_PATCH
+	#if BAR_BRIGHTNESS_PATCH
+	{ ClkBrightnessButton,  0,                   Button1,        launch_brightness_slider, {0} },
+	#endif // BAR_BRIGHTNESS_PATCH
 	#if BAR_DWMLOGO_PATCH
 	{ ClkLogoButton,        0,                   Button1,        spawn,          {.v = lockcmd } },
 	#endif // BAR_DWMLOGO_PATCH

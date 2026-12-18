@@ -48,6 +48,19 @@
  */
 #define BAR_AWESOMEBAR_PATCH 1
 
+/* This patch allows to adjust the display brightness with a widget.
+ * Depends on libxrandr, uncomment the appropriate line in config.mk.
+ */
+#define BAR_BRIGHTNESS_PATCH 1
+
+/* Addon to BAR_BRIGHTNESS_PATCH to show an icon rather than text.
+ */
+#define BAR_BRIGHTNESSICON_PATCH 1
+
+/* This patch depends on BAR_BRIGHTNESS_PATCH and enables a popup slider to adjust brightness.
+ */
+#define BAR_BRIGHTNESSSLIDER_PATCH 1
+
 /* This patch has a background thread write the time to a text buffer.
  * This is an alternative to having an external script write to status text.
  * Requires pthreads and atomic, checks the time every frequency seconds.
@@ -1288,7 +1301,7 @@
 /* Some patches may make use of a slider window for input.
  * This patch is auto-enabled when such a patch is enabled above.
  */
-#define SLIDER_PATCH BAR_ALSASLIDER_PATCH
+#define SLIDER_PATCH BAR_ALSASLIDER_PATCH || BAR_BRIGHTNESS_PATCH
 
 /* In a multi-head setup monitor 0 is by default the primary screen, with the left and right
  * screen being monitor 1 and 2 respectively. This patch sorts screens left to right (or

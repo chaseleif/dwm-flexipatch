@@ -15,6 +15,9 @@
 #if BAR_ANYBAR_PATCH
 #include "bar_anybar.c"
 #endif
+#if BAR_BRIGHTNESS_PATCH
+#include "bar_brightness.c"
+#endif
 #if BAR_CLOCK_PATCH
 #include "bar_clock.c"
 #endif
