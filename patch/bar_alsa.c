@@ -42,6 +42,7 @@ void open_alsa() {
 	if (!elem) {
 		fprintf(stderr, "Mixer control \"%s\" not found\n", alsacontrol_name);
 		close_alsa();
+		return;
 	}
 
 	/* assuming front-left matches any others for mute and volume */
