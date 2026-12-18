@@ -105,7 +105,9 @@
 
 /* Text DWM logo in the bar.
  * The text logo is scaled and drawn using drw_rect.
- * Click functionality can be manually customised in function click_dwmlogo.
+ *
+ * Adds a ClkLogo click action that can be bound in the buttons array for
+ * custom click behaviour.
  *
  * https://dwm.suckless.org/patches/bardwmlogo/
  */
@@ -281,11 +283,11 @@
 /* Addon for the winicon patch - do not display window title if icon exists */
 #define BAR_WINICON_NOTITLE_PATCH 0
 
-/* Addon for the winicon patch to add an explicit mapping from wm_class to icon.
- * Use xprop to find the WM_CLASS of a window to find the string to map.
- * If no mapping is found logic falls back to the regular WINICON function.
+/* Addon for the winicon patch - allows to specify an icon file for clients.
+ * This either overrides the icon that would be found, or provides one when missing.
+ * Edit the mapping in config.def.h to map a WM_CLASS to an icon file.
  */
-#define BAR_WINICON_MAPPING 1
+#define BAR_WINICON_WMCLASSMAP_PATCH 1
 
 /* Show window title in bar */
 #define BAR_WINTITLE_PATCH 1
@@ -540,11 +542,6 @@
  * https://github.com/bakkeby/patches/blob/master/dwm/dwm-barmodules-wintitleactions-6.2.diff
  */
 #define BAR_WINTITLEACTIONS_PATCH BAR_AWESOMEBAR_PATCH || BAR_TABGROUPS_PATCH || BAR_FLEXWINTITLE_PATCH
-
-/* This patch loads and scales icons from a file using Imlib2.
- * This patch adds no functionality on its own, and is a dependency of other patches.
- */
-#define ICONLOADER_PATCH BAR_ALSAICON_PATCH || BAR_WINICON_MAPPING || BAR_LAUNCHERICON_PATCH
 
 /***
  * Other patches
@@ -870,6 +867,11 @@
  * https://github.com/bakkeby/patches/wiki/steam
  */
 #define GAMES_PATCH 1
+
+/* Originally this was the winicon patch, but is now an interface for loading icons.
+ * Patches that require this, set above, will auto-enable this patch as necessary.
+ */
+#define ICONLOADER_PATCH BAR_ALSAICON_PATCH || BAR_BRIGHTNESSICON_PATCH || BAR_LAUNCHERICON_PATCH || BAR_WINICON_PATCH || BAR_XLOCKTOGGLEICON_PATCH
 
 /* This patch provides a keybinding to rotate all clients in the currently selected
  * area (master or stack) without affecting the other area.

@@ -60,9 +60,6 @@
 #if BAR_STATUSCOLORS_PATCH
 #include "bar_statuscolors.c"
 #endif
-#if BAR_WINICON_PATCH
-#include "bar_winicon.c"
-#endif
 #if BAR_TABGROUPS_PATCH
 #include "bar_tabgroups.c"
 #endif
@@ -197,7 +194,7 @@
 #include "games.c"
 #endif
 #if ICONLOADER_PATCH
-#include "iconloader.c"
+#include "icon_loader.c"
 #endif
 #if INPLACEROTATE_PATCH
 #include "inplacerotate.c"

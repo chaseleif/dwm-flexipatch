@@ -100,11 +100,11 @@ static const char lockenabled_icon[] =
 #define ICONSIZE 21    /* icon size */
 #define ICONSPACING 4  /* space between icon and title */
 #endif // BAR_WINICON_PATCH | BAR_ALSAICON_PATCH | BAR_LAUNCHERICON_PATCH
-#if BAR_WINICON_MAPPING
+#if BAR_WINICON_WMCLASSMAP_PATCH
 static const struct { const char *match; const char *path; } iconmap[] = {
 	{ "st-256color", "/usr/share/icons/cyberpunk-technotronic-icon-theme/st.ff" },
 };
-#endif // BAR_WINICON_MAPPING
+#endif // BAR_WINICON_WMCLASSMAP_PATCH
 #if FOCUSONCLICK_PATCH
 static const int focusonwheel            = 0;
 #endif // FOCUSONCLICK_PATCH
@@ -1625,16 +1625,16 @@ static const Command commands[] = {
 static const Button buttons[] = {
 	/* click                event mask           button          function        argument */
 	#if BAR_ALSA_PATCH
-	{ ClkAlsaButton,        0,                   Button1,        launch_alsa_slider, {0} },
+	{ ClkAlsa,              0,                   Button1,        launch_alsa_slider, {0} },
 	#endif // BAR_ALSA_PATCH
 	#if BAR_BRIGHTNESS_PATCH
-	{ ClkBrightnessButton,  0,                   Button1,        launch_brightness_slider, {0} },
+	{ ClkBrightness,        0,                   Button1,        launch_brightness_slider, {0} },
 	#endif // BAR_BRIGHTNESS_PATCH
 	#if BAR_XLOCKTOGGLE_PATCH
-	{ ClkXLockToggleButton, 0,                   Button1,        toggle_xlock,       {0} },
+	{ ClkXLockToggle,       0,                   Button1,        toggle_xlock,       {0} },
 	#endif // BAR_XLOCKTOGGLE_PATCH
 	#if BAR_DWMLOGO_PATCH
-	{ ClkLogoButton,        0,                   Button1,        spawn,          {.v = lockcmd } },
+	{ ClkLogo,              0,                   Button1,        spawn,          {.v = lockcmd } },
 	#endif // BAR_DWMLOGO_PATCH
 	#if BAR_STATUSBUTTON_PATCH
 	{ ClkButton,            0,                   Button1,        spawn,          {.v = dmenucmd } },

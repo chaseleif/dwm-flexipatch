@@ -14,9 +14,9 @@ static char brightnesstext[5];
 #if BAR_BRIGHTNESSICON_PATCH
 void setbrightnessicon() {
 	if (brightnessicon != None)
-		iconloader_free(brightnessicon);
+		free_icon(brightnessicon);
 	unsigned int picw, pich;
-	brightnessicon = iconloader_loadfromfile(brightnessiconfile, ICONSIZE, &picw, &pich);
+	brightnessicon = get_fileicon(brightnessiconfile, &picw, &pich);
 	brightnessiconwidth = (int)picw;
 	brightnessiconheight = (int)pich;
 }
@@ -45,7 +45,7 @@ int draw_brightnessbar(Bar *bar, BarArg *a) {
 		if (brightnessicon == None)
 			return 0;
 	}
-	XRenderComposite(drw->dpy, PictOpOver, brightnessicon, None, drw->picture, 0, 0, 0, 0, a->x, (a->h - brightnessiconheight) / 2, a->w, a->h);
+	draw_icon(drw, a->x, (a->h - brightnessiconheight) / 2, a->w, a->h, brightnessicon);
 	return brightnessiconwidth + ICONSPACING;
 #else
 	update_brightnesstext();
@@ -54,8 +54,7 @@ int draw_brightnessbar(Bar *bar, BarArg *a) {
 }
 
 int click_brightnessbar(Bar *bar, Arg *arg, BarArg *a) {
-	getbrightness();
-	return ClkBrightnessButton;
+	return ClkBrightness;
 }
 
 void getbrightness() {
@@ -279,6 +278,12 @@ done:
 
 #if BAR_BRIGHTNESSSLIDER_PATCH
 void launch_brightness_slider(const Arg *arg) {
+	getbrightness();
+	if (screenbrightness < 0 || screenbrightness > 100) {
+		fprintf(stderr, "launch_brightness_slider: brightness %d is OOB\n", screenbrightness);
+		return;
+	}
+
 	const int x = brightness_x;
 	const int y = brightness_y;
 

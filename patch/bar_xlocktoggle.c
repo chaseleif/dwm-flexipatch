@@ -39,12 +39,12 @@ void getxtogglestate() {
 #if BAR_XLOCKTOGGLEICON_PATCH
 void setxlocktoggleicon() {
 	if (xlocktoggleicon != None)
-		iconloader_free(xlocktoggleicon);
+		free_icon(xlocktoggleicon);
 	unsigned int picw, pich;
 	if (!xlocktogglestate)
-		xlocktoggleicon = iconloader_loadfromfile(lockdisabled_icon, ICONSIZE, &picw, &pich);
+		xlocktoggleicon = get_fileicon(lockdisabled_icon, &picw, &pich);
 	else
-		xlocktoggleicon = iconloader_loadfromfile(lockenabled_icon, ICONSIZE, &picw, &pich);
+		xlocktoggleicon = get_fileicon(lockenabled_icon, &picw, &pich);
 	xlocktoggleiconwidth = (int)picw;
 	xlocktoggleiconheight = (int)pich;
 }
@@ -69,7 +69,7 @@ int draw_xlocktogglebar(Bar *bar, BarArg *a) {
 		if (xlocktoggleicon == None)
 			return 0;
 	}
-	XRenderComposite(drw->dpy, PictOpOver, xlocktoggleicon, None, drw->picture, 0, 0, 0, 0, a->x, (a->h - xlocktoggleiconheight) / 2, a->w, a->h);
+	draw_icon(drw, a->x, (a->h - xlocktoggleiconheight) / 2, a->w, a->h, xlocktoggleicon);
 	return xlocktoggleiconwidth + ICONSPACING;
 #else
 	update_xlocktoggletext();
@@ -78,7 +78,7 @@ int draw_xlocktogglebar(Bar *bar, BarArg *a) {
 }
 
 int click_xlocktogglebar(Bar *bar, Arg *arg, BarArg *a) {
-	return ClkXLockToggleButton;
+	return ClkXLockToggle;
 }
 
 void toggle_xlock(const Arg *arg) {

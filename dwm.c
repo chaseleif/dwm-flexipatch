@@ -239,13 +239,13 @@ enum {
 
 enum {
 	#if BAR_ALSA_PATCH
-	ClkAlsaButton,
+	ClkAlsa,
 	#endif // BAR_ALSA_PATCH
 	#if BAR_BRIGHTNESS_PATCH
-	ClkBrightnessButton,
+	ClkBrightness,
 	#endif // BAR_BRIGHTNESS_PATCH
 	#if BAR_XLOCKTOGGLE_PATCH
-	ClkXLockToggleButton,
+	ClkXLockToggle,
 	#endif // BAR_XLOCKTOGGLE_PATCH
 	#if BAR_STATUSBUTTON_PATCH
 	ClkButton,
@@ -254,8 +254,8 @@ enum {
 	ClkClockText,
 	#endif // BAR_CLOCK_PATCH
 	#if BAR_DWMLOGO_PATCH
-	ClkLogoButton,
-	#endif // BAR_DMLOGO_PATCH
+	ClkLogo,
+	#endif // BAR_DWMLOGO_PATCH
 	#if TAB_PATCH
 	ClkTabBar,
 	#endif // TAB_PATCH
@@ -2645,7 +2645,7 @@ manage(Window w, XWindowAttributes *wa)
 	settings_restored = restoreclientstate(c);
 	#endif // SEAMLESS_RESTART_PATCH
 	#if BAR_WINICON_PATCH
-	updateicon(c);
+	update_netwmicon(c);
 	#endif // BAR_WINICON_PATCH
 	updatetitle(c);
 
@@ -3163,7 +3163,7 @@ propertynotify(XEvent *e)
 		#endif // DECORATION_HINTS_PATCH
 		#if BAR_WINICON_PATCH
 		else if (ev->atom == netatom[NetWMIcon]) {
-			updateicon(c);
+			update_netwmicon(c);
 			if (c == c->mon->sel)
 				drawbar(c->mon);
 		}
@@ -4801,7 +4801,7 @@ unmanage(Client *c, int destroyed)
 	detach(c);
 	detachstack(c);
 	#if BAR_WINICON_PATCH
-	freeicon(c);
+	free_clienticon(c);
 	#endif // BAR_WINICON_PATCH
 	if (!destroyed) {
 		wc.border_width = c->oldbw;

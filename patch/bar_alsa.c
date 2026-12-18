@@ -87,7 +87,7 @@ void free_alsa() {
 	if (alsaicon == None)
 		return;
 
-	iconloader_free(alsaicon);
+	free_icon(alsaicon);
 	alsaicon = None;
 	alsaiconfile = NULL;
 	alsaiconwidth = 0;
@@ -118,10 +118,10 @@ void update_alsabar() {
 		return;
 
 	if (alsaiconfile)
-		iconloader_free(alsaicon);
+		free_icon(alsaicon);
 
 	alsaiconfile = loadiconfile;
-	alsaicon = iconloader_loadfromfile(loadiconfile, ICONSIZE, &picw, &pich);
+	alsaicon = get_fileicon(loadiconfile, &picw, &pich);
 	alsaiconwidth = (int)picw;
 	alsaiconheight = (int)pich;
 #else
@@ -163,7 +163,7 @@ int draw_alsabar(Bar *bar, BarArg *a) {
 #if BAR_ALSAICON_PATCH
 	if (alsaicon == None)
 		return alsaiconwidth;
-	XRenderComposite(drw->dpy, PictOpOver, alsaicon, None, drw->picture, 0, 0, 0, 0, a->x, (a->h - alsaiconheight) / 2, a->w, a->h);
+	draw_icon(drw, a->x, (a->h - alsaiconheight) / 2, a->w, a->h, alsaicon);
 	return alsaiconwidth + ICONSPACING;
 #else
 	return drw_text(drw, a->x, a->y, a->w, a->h, lrpad / 2, alsatext, 0, True);
@@ -171,7 +171,7 @@ int draw_alsabar(Bar *bar, BarArg *a) {
 }
 
 int click_alsabar(Bar *bar, Arg *arg, BarArg *a) {
-	return ClkAlsaButton;
+	return ClkAlsa;
 }
 
 #if BAR_ALSASLIDER_PATCH

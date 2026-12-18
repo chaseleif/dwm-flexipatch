@@ -25,11 +25,10 @@ draw_launcher(Bar *bar, BarArg *a)
 		w = ICONSIZE;
 		if (launchericons[i] == None) {
 			unsigned int picw, pich;
-			launchericons[i] =
-				iconloader_loadfromfile(launchericonfiles[i], ICONSIZE, &picw, &pich);
+			launchericons[i] = get_fileicon(launchericonfiles[i], &picw, &pich);
 		}
 		if (launchericons[i] != None) {
-			XRenderComposite(drw->dpy, PictOpOver, launchericons[i], None, drw->picture, 0, 0, 0, 0, x, (a->h - ICONSIZE) / 2, w, w);
+			draw_icon(drw, x, (a->h - ICONSIZE) / 2, w, w, launchericons[i]);
 			x += w + ICONSPACING;
 		}
 #elif BAR_STATUS2D_PATCH
