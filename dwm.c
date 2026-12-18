@@ -1348,6 +1348,9 @@ cleanup(void)
 	Layout foo = { "", NULL };
 	size_t i;
 
+	#if BAR_ALSA_PATCH && BAR_ALSAICON_PATCH
+	free_alsa();
+	#endif // BAR_ALSA_PATCH | BAR_ALSAICON_PATCH
 	#if ALT_TAB_PATCH
 	alttabend();
 	#endif // ALT_TAB_PATCH
@@ -5623,7 +5626,9 @@ main(int argc, char *argv[])
 	runautostart();
 	#endif
 	#if BAR_ALSA_PATCH
-	init_alsa();
+	open_alsa();
+	update_alsabar();
+	close_alsa();
 	#endif
 	run();
 	#if BAR_CLOCK_PATCH

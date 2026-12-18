@@ -3,13 +3,10 @@
 #include <Imlib2.h>
 #endif // BAR_ALSAICON_PATCH
 
-static void init_alsa();
-static void alsa_exit();
-#if BAR_ALSAICON_PATCH
-void setalsaicon();
-#else
-static void update_alsatext();
-#endif // BAR_ALSAICON_PATCH
+static void open_alsa();
+static void close_alsa();
+static void free_alsa();
+static void update_alsabar();
 static int width_alsabar(Bar *bar, BarArg *a);
 static int draw_alsabar(Bar *bar, BarArg *a);
 static int click_alsabar(Bar *bar, Arg *arg, BarArg *a);
