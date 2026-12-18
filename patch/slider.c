@@ -97,7 +97,6 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 			drw_text(drw, pcttext_x, pcttext_y,
 							pcttext_w, pcttext_h, 0, pcttext, 0, 0);
 			if (slider_callback.chkbox_fn) {
-				fprintf(stderr, "on expose, drawing chkbox with state=%d\n", chkbox_state);
 				drw_rect(drw, chkbox_x, chkbox_y, chkbox_w, chkbox_w, !chkbox_state, 0);
 				drw_text(drw, mutetext_x, mutetext_y,
 								mutetext_w, mutetext_h, 0, "mute", 0, 0);
@@ -155,7 +154,6 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 					event.xbutton.x <= chkbox_x + chkbox_w &&
 					event.xbutton.y >= chkbox_y &&
 					event.xbutton.y <= chkbox_y + chkbox_w) {
-				fprintf(stderr, "slider calling chkbox_fn\n");
 				chkbox_state = slider_callback.chkbox_fn();
 				XClearArea(dpy, window, 0, 0, 0, 0, True);
 			}
