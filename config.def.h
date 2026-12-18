@@ -75,8 +75,14 @@ static const int dwmlogovpad            = 2;   /* vertical padding of logo */
 static const int dwmlogohpad            = 2;   /* horizontal padding of logo */
 #endif // BAR_DWMLOGO_PATCH
 #if BAR_ALSAICON_PATCH
-static const char alsaiconfile[] =
-	"/usr/share/icons/cyberpunk-technotronic-icon-theme/alsamixergui.ff";
+static const char alsaiconmuted[] =
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/audio-volume-muted.ff";
+static const char alsaiconlow[] =
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/audio-volume-low.ff";
+static const char alsaiconmed[] =
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/audio-volume-medium.ff";
+static const char alsaiconhigh[] =
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/audio-volume-high.ff";
 #endif // BAR_ALSAICON_PATCH
 #if BAR_BRIGHTNESSICON_PATCH
 static const char brightnessiconfile[] =

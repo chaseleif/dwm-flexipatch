@@ -67,7 +67,14 @@ void setalsaicon() {
 	if (alsaicon != None)
 		iconloader_free(alsaicon);
 	unsigned int picw, pich;
-	alsaicon = iconloader_loadfromfile(alsaiconfile, ICONSIZE, &picw, &pich);
+	if (!alsamuted)
+		alsaicon = iconloader_loadfromfile(alsaiconmuted, ICONSIZE, &picw, &pich);
+	else if (alsavol < 40)
+		alsaicon = iconloader_loadfromfile(alsaiconlow, ICONSIZE, &picw, &pich);
+	else if (alsavol < 70)
+		alsaicon = iconloader_loadfromfile(alsaiconmed, ICONSIZE, &picw, &pich);
+	else
+		alsaicon = iconloader_loadfromfile(alsaiconhigh, ICONSIZE, &picw, &pich);
 	alsaiconwidth = (int)picw;
 	alsaiconheight = (int)pich;
 }
