@@ -47,6 +47,7 @@ void init_alsa() {
 #else
 	update_alsatext();
 #endif // BAR_ALSAICON_PATCH
+	drawbars();
 }
 
 void alsa_exit() {
@@ -171,6 +172,12 @@ void launch_alsa_slider(const Arg *arg) {
 		alsa_exit();
 		return;
 	}
+	#if BAR_ALSAICON_PATCH
+	setalsaicon();
+	#else
+	update_alsatext();
+	#endif // BAR_ALSAICON_PATCH
+	drawbars();
 	slider_callback.chkbox_fn = &alsa_togglemute;
 	slider_callback.val_fn = &alsa_slidervolchange;
 	run_slider(x, y, alsavol, alsamin, alsamax, alsamuted);
