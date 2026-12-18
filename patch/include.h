@@ -111,6 +111,9 @@
 #if BAR_LAYOUTMENU_PATCH
 #include "bar_layoutmenu.h"
 #endif
+#if BAR_XLOCKTOGGLE_PATCH
+#include "bar_xlocktoggle.h"
+#endif
 
 /* Other patches */
 #if ALT_TAB_PATCH

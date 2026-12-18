@@ -82,6 +82,12 @@ static const char alsaiconfile[] =
 static const char brightnessiconfile[] =
 	"/usr/share/icons/cyberpunk-technotronic-icon-theme/brightness.ff";
 #endif // BAR_BRIGHTNESSICON_PATCH
+#if BAR_XLOCKTOGGLEICON_PATCH
+static const char lockdisabled_icon[] =
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/security-nolock.ff";
+static const char lockenabled_icon[] =
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/security-canlock.ff";
+#endif // BAR_XLOCKTOGGLEICON_PATCH
 #if BAR_WINICON_PATCH || BAR_ALSAICON_PATCH || BAR_LAUNCHERICON_PATCH
 #define ICONSIZE 21    /* icon size */
 #define ICONSPACING 4  /* space between icon and title */
@@ -626,12 +632,15 @@ static const BarRule barrules[] = {
 	#if BAR_DWMLOGO_PATCH
 	{ -1,        0,     BAR_ALIGN_LEFT,   width_dwmlogo,            draw_dwmlogo,           click_dwmlogo,           NULL,                    "dwmlogo" },
 	#endif // BAR_DWMLOGO_PATCH
-	#if BAR_ALSA_PATCH
-	{ -1,        0,     BAR_ALIGN_RIGHT,  width_alsabar,            draw_alsabar,           click_alsabar,           NULL,                    "alsabar" },
-	#endif // BAR_ALSA_PATCH
+	#if BAR_XLOCKTOGGLE_PATCH
+	{ -1,        0,     BAR_ALIGN_RIGHT,  width_xlocktogglebar,     draw_xlocktogglebar,    click_xlocktogglebar,    NULL,                    "xlocktogglebar" },
+	#endif // BAR_XLOCKTOGGLE_PATCH
 	#if BAR_BRIGHTNESS_PATCH
 	{ -1,        0,     BAR_ALIGN_RIGHT,  width_brightnessbar,      draw_brightnessbar,     click_brightnessbar,     NULL,                    "brightnessbar" },
 	#endif // BAR_BRIGHTNESS_PATCH
+	#if BAR_ALSA_PATCH
+	{ -1,        0,     BAR_ALIGN_RIGHT,  width_alsabar,            draw_alsabar,           click_alsabar,           NULL,                    "alsabar" },
+	#endif // BAR_ALSA_PATCH
 	#if BAR_STATUSBUTTON_PATCH
 	{ -1,        0,     BAR_ALIGN_LEFT,   width_stbutton,           draw_stbutton,          click_stbutton,          NULL,                    "statusbutton" },
 	#endif // BAR_STATUSBUTTON_PATCH
@@ -1613,6 +1622,9 @@ static const Button buttons[] = {
 	#if BAR_BRIGHTNESS_PATCH
 	{ ClkBrightnessButton,  0,                   Button1,        launch_brightness_slider, {0} },
 	#endif // BAR_BRIGHTNESS_PATCH
+	#if BAR_XLOCKTOGGLE_PATCH
+	{ ClkXLockToggleButton, 0,                   Button1,        toggle_xlock,       {0} },
+	#endif // BAR_XLOCKTOGGLE_PATCH
 	#if BAR_DWMLOGO_PATCH
 	{ ClkLogoButton,        0,                   Button1,        spawn,          {.v = lockcmd } },
 	#endif // BAR_DWMLOGO_PATCH

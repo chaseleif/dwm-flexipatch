@@ -244,6 +244,9 @@ enum {
 	#if BAR_BRIGHTNESS_PATCH
 	ClkBrightnessButton,
 	#endif // BAR_BRIGHTNESS_PATCH
+	#if BAR_XLOCKTOGGLE_PATCH
+	ClkXLockToggleButton,
+	#endif // BAR_XLOCKTOGGLE_PATCH
 	#if BAR_STATUSBUTTON_PATCH
 	ClkButton,
 	#endif // BAR_STATUSBUTTON_PATCH

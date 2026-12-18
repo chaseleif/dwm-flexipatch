@@ -314,6 +314,14 @@
 #define BAR_TITLE_RIGHT_PAD_PATCH 1
 #define BAR_TITLE_LEFT_PAD_PATCH 0
 
+/* Add a button to toggle xscreensaver, to enable/disable locking
+ */
+#define BAR_XLOCKTOGGLE_PATCH 1
+
+/* Addon to XLOCKTOGGLE_PATCH to use an icon
+ */
+#define BAR_XLOCKTOGGLEICON_PATCH 1
+
 /**
  * Bar options
  */
