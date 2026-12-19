@@ -100,10 +100,10 @@ static const char lockdisabled_icon[] =
 static const char lockenabled_icon[] =
 	"/usr/share/icons/cyberpunk-technotronic-icon-theme/security-canlock.ff";
 #endif // BAR_XLOCKTOGGLEICON_PATCH
-#if BAR_WINICON_PATCH || BAR_ALSAICON_PATCH || BAR_LAUNCHERICON_PATCH
+#if ICONLOADER_PATCH
 #define ICONSIZE 21    /* icon size */
 #define ICONSPACING 4  /* space between icon and title */
-#endif // BAR_WINICON_PATCH | BAR_ALSAICON_PATCH | BAR_LAUNCHERICON_PATCH
+#endif // ICONLOADER_PATCH
 #if BAR_WINICON_WMCLASSMAP_PATCH
 static const struct { const char *match; const char *path; } iconmap[] = {
 	{ "st-256color", "/usr/share/icons/cyberpunk-technotronic-icon-theme/st.ff" },
