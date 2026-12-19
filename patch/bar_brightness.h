@@ -1,15 +1,12 @@
 #include <X11/extensions/Xrandr.h>
 
-#if BAR_BRIGHTNESSICON_PATCH
-void setbrightnessicon();
-#else
-void update_brightnesstext();
-#endif // BAR_BRIGHTNESSICON_PATCH
-int width_brightnessbar(Bar *bar, BarArg *a);
-int draw_brightnessbar(Bar *bar, BarArg *a);
-int click_brightnessbar(Bar *bar, Arg *arg, BarArg *a);
+static void free_brightness();
 static void getbrightness();
-static int setbrightness(long brightness);
+static void updatebrightnessbar();
+static int width_brightnessbar(Bar *bar, BarArg *a);
+static int draw_brightnessbar(Bar *bar, BarArg *a);
+static int click_brightnessbar(Bar *bar, Arg *arg, BarArg *a);
 #if BAR_BRIGHTNESSSLIDER_PATCH
-void launch_brightness_slider(const Arg *arg);
+static void launch_brightness_slider(const Arg *arg);
+static int setbrightness(long brightness);
 #endif // BAR_BRIGHTNESSSLIDER_PATCH
