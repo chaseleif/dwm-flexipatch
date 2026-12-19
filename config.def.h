@@ -87,8 +87,12 @@ static const char alsaiconhigh[] =
 	"/usr/share/icons/cyberpunk-technotronic-icon-theme/audio-volume-high.ff";
 #endif // BAR_ALSAICON_PATCH
 #if BAR_BRIGHTNESSICON_PATCH
-static const char brightnessiconfile[] =
+static const char brightnessiconerror[] =
 	"/usr/share/icons/cyberpunk-technotronic-icon-theme/brightness.ff";
+static const char brightnessiconmed[] =
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/brightness-med.ff";
+static const char brightnessiconhigh[] =
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/brightness-high.ff";
 #endif // BAR_BRIGHTNESSICON_PATCH
 #if BAR_XLOCKTOGGLEICON_PATCH
 static const char lockdisabled_icon[] =

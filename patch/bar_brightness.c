@@ -9,13 +9,14 @@ static int brightness_y = 0;
 #endif // BAR_BRIGHTNESSSLIDER_PATCH
 #if BAR_BRIGHTNESSICON_PATCH
 static Picture brightnessicon = None;
-//static const char *brightnessiconfile = NULL;
+static const char *brightnessiconfile = NULL;
 static int brightnessiconwidth = 0;
 static int brightnessiconheight = 0;
 #else
 static char brightnesstext[5] = "???";
 static int brightnesstext_int = -1;
 #endif // BAR_BRIGHTNESSICON_PATCH
+static int brightnessretriesleft = 5;
 
 void free_brightness() {
 	if (brightnessres)
@@ -124,6 +125,41 @@ void getbrightness() {
 	fprintf(stderr, "getbrightness: unable to determine brightness\n");
 }
 
+int set_brightnessbar() {
+#if BAR_BRIGHTNESSICON_PATCH
+	const char *loadiconfile = NULL;
+	unsigned int picw, pich;
+	if (pctbrightness < 0)
+		loadiconfile = brightnessiconerror;
+	else if (pctbrightness < 70)
+		loadiconfile = brightnessiconmed;
+	else
+		loadiconfile = brightnessiconhigh;
+
+	if (loadiconfile == brightnessiconfile)
+		return 1;
+
+	if (brightnessicon)
+		free_icon(brightnessicon);
+
+	brightnessiconfile = loadiconfile;
+	brightnessicon = get_fileicon(loadiconfile, &picw, &pich);
+	brightnessiconwidth = (int)picw;
+	brightnessiconheight = (int)pich;
+#else
+	if (pctbrightness == brightnesstext_int)
+		return 1;
+	brightnesstext_int = pctbrightness;
+	snprintf(brightnesstext, sizeof(brightnesstext), "%d%%", pctbrightness);
+#endif // BAR_BRIGHTNESSICON_PATCH
+	return 0;
+}
+
+void update_brightnessbar() {
+	if (!set_brightnessbar())
+		drawbars();
+}
+
 int width_brightnessbar(Bar *bar, BarArg *a) {
 #if BAR_BRIGHTNESSICON_PATCH
 	return brightnessiconwidth;
@@ -142,24 +178,22 @@ int draw_brightnessbar(Bar *bar, BarArg *a) {
 	if (brightnessicon == None) {
 		getbrightness();
 		free_brightness();
-		unsigned int picw, pich;
-		/* base icon on pctbrightness? or have an error icon like alsa? */
-		brightnessicon = get_fileicon(brightnessiconfile, &picw, &pich);
-		brightnessiconwidth = (int)picw;
-		brightnessiconheight = (int)pich;
-		if (brightnessicon == None)
-			return 0;
+		set_brightnessbar();
+	}
+	else if (brightnessiconfile == brightnessiconerror && brightnessretriesleft > 0) {
+		--brightnessretriesleft;
+		getbrightness();
+		free_brightness();
+		set_brightnessbar();
 	}
 	draw_icon(drw, a->x, (a->h - brightnessiconheight) / 2, a->w, a->h, brightnessicon);
 	return brightnessiconwidth + ICONSPACING;
 #else
-	if (brightnesstext_int < 0) {
+	if (brightnesstext_int < 0 && brightnessretriesleft > 0) {
+		--brightnessretriesleft;
 		getbrightness();
 		free_brightness();
-	}
-	if (pctbrightness != brightnesstext_int) {
-		brightnesstext_int = pctbrightness;
-		snprintf(brightnesstext, sizeof(brightnesstext), "%d%%", pctbrightness);
+		set_brightnessbar();
 	}
 	return drw_text(drw, a->x, a->y, a->w, a->h, lrpad / 2, brightnesstext, 0, True);
 #endif // BAR_BRIGHTNESSICON_PATCH
@@ -262,6 +296,7 @@ int setbrightness(long brightness) {
 		XFree(pi);
 		XRRFreeOutputInfo(oi);
 		XFlush(dpy);
+		update_brightnessbar();
 		return 0;
 	}
 	for (int i=0;i<brightnessres->ncrtc;++i) {
@@ -292,6 +327,7 @@ int setbrightness(long brightness) {
 			XRRSetCrtcGamma(dpy, crtc, g);
 			XRRFreeGamma(g);
 			XRRFreeCrtcInfo(info);
+			update_brightnessbar();
 			return 0;
 		}
 		XRRFreeCrtcInfo(info);

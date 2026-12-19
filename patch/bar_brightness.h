@@ -2,6 +2,7 @@
 
 static void free_brightness();
 static void getbrightness();
+static int set_brightnessbar();
 static void updatebrightnessbar();
 static int width_brightnessbar(Bar *bar, BarArg *a);
 static int draw_brightnessbar(Bar *bar, BarArg *a);
