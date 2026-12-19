@@ -151,7 +151,7 @@ void update_alsabar() {
 
 int width_alsabar(Bar *bar, BarArg *a) {
 #if BAR_ALSAICON_PATCH
-	return alsaiconwidth;
+	return alsaiconwidth + ICONSPACING;
 #else
 	return TEXTWM(alsatext);
 #endif // BAR_ALSAICON_PATCH

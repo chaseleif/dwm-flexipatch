@@ -69,7 +69,7 @@ void update_brightnessbar() {
 
 int width_brightnessbar(Bar *bar, BarArg *a) {
 #if BAR_BRIGHTNESSICON_PATCH
-	return brightnessiconwidth;
+	return brightnessiconwidth + ICONSPACING;
 #else
 	return TEXTWM(brightnesstext);
 #endif // BAR_BRIGHTNESSICON_PATCH

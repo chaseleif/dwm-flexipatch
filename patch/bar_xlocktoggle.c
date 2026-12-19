@@ -49,7 +49,7 @@ void setxlocktoggleicon() {
 	xlocktoggleiconheight = (int)pich;
 }
 int width_xlocktogglebar(Bar *bar, BarArg *a) {
-	return xlocktoggleiconwidth;
+	return xlocktoggleiconwidth + ICONSPACING;
 }
 #else
 void update_xlocktoggletext() {
