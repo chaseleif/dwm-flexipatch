@@ -1,5 +1,3 @@
-#include <ctype.h>
-
 #if BAR_XLOCKTOGGLEICON_PATCH
 static void setxlocktoggleicon();
 #else

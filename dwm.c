@@ -5612,6 +5612,9 @@ main(int argc, char *argv[])
 	#if COOL_AUTOSTART_PATCH
 	autostart_exec();
 	#endif // COOL_AUTOSTART_PATCH
+	#if BAR_XLOCKTOGGLE_PATCH
+	getxtogglestate();
+	#endif
 	setup();
 #ifdef __OpenBSD__
 	#if SWALLOW_PATCH

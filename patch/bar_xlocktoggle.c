@@ -23,7 +23,7 @@ void getxtogglestate() {
 		if (strncmp(line, "lock:", 5))
 			continue;
 		char *s = line + 6;
-		while (isspace((unsigned char)*s)) {
+		while (*s == ' ' || *s == '\t') {
 			++s;
 		}
 		if (strncmp(s, "True", 4))
