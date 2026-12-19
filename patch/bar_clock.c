@@ -1,12 +1,21 @@
 static char clocktext[32];
 pthread_t clockthread;
 pthread_mutexattr_t clocklock_attr;
+#if CLOCK_CALENDAR_PATCH
+Client *calendar_c = NULL;
+static int clock_x = 0;
+static int clock_y = 0;
+#endif // CLOCK_CALENDAR_PATCH
 
 int width_clock(Bar *bar, BarArg *a) {
 	return TEXTWM(clocktext);
 }
 
 int draw_clock(Bar *bar, BarArg *a) {
+#if CLOCK_CALENDAR_PATCH
+	clock_x = a->x;
+	clock_y = a->y + a->h;
+#endif // CLOCK_CALENDAR_PATCH
 	int x = 0;
 	if (atomic_load(&runclock)) {
 		pthread_mutex_lock(&clocklock);

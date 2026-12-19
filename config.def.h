@@ -1138,18 +1138,6 @@ static const int alsabar_slider_height = 50;
 /* side length of mute box square */
 const int alsabar_muteboxsz = 10;
 #endif // BAR_ALSA_PATCH
-#if CLOCK_CALENDAR_PATCH
-static const int calendar_scaling = 100; /* 100 is 100%, no scaling */
-#define CALENDAR_SHOW_WEEKNUMBER 1
-static const int calendar_firstday = 0; /* 0=Sunday - 6=Saturday */
-static const char *calendar_daynames[] = {
-"mon", "tue", "wed", "thu", "fri", "sat", "sun"
-};
-static const char *calendar_monthnames[] = {
-"january", "february", "march", "april", "may", "june",
-"july", "august", "september", "october", "november", "december"
-};
-#endif // CLOCK_CALENDAR_PATCH
 
 static const char *scrotcmd[] = {
 	"/bin/bash", "-c",
@@ -1159,6 +1147,9 @@ static const char *scrotselcmd[] = {
 	"/bin/bash", "-c",
 	"/usr/bin/scrot --select --line width=2,color=#008A00,mode=edge "
 	"~/Pictures/%Y-%m-%d-%H%M%S.png", NULL
+};
+static const char *calendarcmd[] = {
+	"/usr/bin/orage", NULL
 };
 #if SESSION_MENU
 static const char *lockcmd[] = {
@@ -1634,6 +1625,9 @@ static const Button buttons[] = {
 	#if BAR_BRIGHTNESS_PATCH
 	{ ClkBrightness,        0,                   Button1,        launch_brightness_slider, {0} },
 	#endif // BAR_BRIGHTNESS_PATCH
+	#if BAR_CLOCK_PATCH
+	{ ClkClockText,         0,                   Button1,        spawn,          {.v = calendarcmd } },
+	#endif // BAR_CLOCK_PATCH
 	#if BAR_XLOCKTOGGLE_PATCH
 	{ ClkXLockToggle,       0,                   Button1,        toggle_xlock,       {0} },
 	#endif // BAR_XLOCKTOGGLE_PATCH
