@@ -243,9 +243,7 @@ int getsetbrightness(long brightness) {
 				}
 			}
 			else if (!(g = XRRAllocGamma(size))) {
-				XRRFreeCrtcInfo(info);
 				fprintf(stderr, "setbrightness: unable to alloc gamma ramp\n");
-				continue;
 			}
 			else {
 				pctbrightness = brightness;
