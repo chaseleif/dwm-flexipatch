@@ -952,9 +952,14 @@ applyrules(Client *c)
 
 	#if CLOCK_CALENDAR_PATCH
 	if (!strcmp(class, "Orage")) {
-		calendar_w = c->win;
+		if (calendar_w == None) {
+			calendar_w = c->win;
+		}
 		c->x = clock_x;
 		c->y = clock_y;
+	}
+	else if (calendar_w != None) {
+		kill_calendar();
 	}
 	#endif // CLOCK_CALENDAR_PATCH
 
@@ -4757,11 +4762,6 @@ unfocus(Client *c, int setfocus, Client *nextfocus)
 		XSetInputFocus(dpy, root, RevertToPointerRoot, CurrentTime);
 		XDeleteProperty(dpy, root, netatom[NetActiveWindow]);
 	}
-	#if CLOCK_CALENDAR_PATCH
-	if (c->win == calendar_w) {
-		kill_calendar();
-	}
-	#endif // CLOCK_CALENDAR_PATCH
 }
 
 void
@@ -4776,6 +4776,11 @@ unmanage(Client *c, int destroyed)
 	XkbInfo *xkb;
 	#endif // XKB_PATCH
 
+	#if CLOCK_CALENDAR_PATCH
+	if (c->win == calendar_w) {
+		calendar_w = None;
+	}
+	#endif // CLOCK_CALENDAR_PATCH
 	#if ZOOMSWAP_PATCH
 	/* Make sure to clear any previous zoom references to the client being removed. */
 	#if PERTAG_PATCH
