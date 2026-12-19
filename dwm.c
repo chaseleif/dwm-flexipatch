@@ -952,7 +952,6 @@ applyrules(Client *c)
 
 	#if CLOCK_CALENDAR_PATCH
 	if (!strcmp(class, "Orage")) {
-		calendar_c = c;
 		c->x = clock_x;
 		c->y = clock_y;
 	}
@@ -1299,13 +1298,6 @@ buttonpress(XEvent *e)
 		}
 	}
 	#endif // TAB_PATCH
-
-	#if CLOCK_CALENDAR_PATCH
-	if (click == ClkRootWin && calendar_c && selmon->sel == calendar_c) {
-		killclient(NULL);
-		calendar_c = NULL;
-	}
-	#endif // CLOCK_CALENDAR_PATCH
 
 	#if !BANISH_PATCH
 	if (click == ClkRootWin && (c = wintoclient(ev->window))) {
@@ -2250,25 +2242,8 @@ focus(Client *c)
 	#endif // STICKY_PATCH
 	if (!c || !ISVISIBLE(c))
 		for (c = selmon->stack; c && !ISVISIBLE(c); c = c->snext);
-	#if CLOCK_CALENDAR_PATCH
-	if (selmon->sel && selmon->sel != c) {
-		if (calendar_c) {
-			if (selmon->sel == calendar_c) {
-				killclient(NULL);
-			}
-			else {
-				unfocus(selmon->sel, 0, c);
-			}
-			calendar_c = NULL;
-		}
-		else {
-			unfocus(selmon->sel, 0, c);
-		}
-	}
-	#else
 	if (selmon->sel && selmon->sel != c)
 		unfocus(selmon->sel, 0, c);
-	#endif // CLOCK_CALENDAR_PATCH
 	if (c) {
 		if (c->mon != selmon)
 			selmon = c->mon;

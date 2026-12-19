@@ -2,7 +2,6 @@ static char clocktext[32];
 pthread_t clockthread;
 pthread_mutexattr_t clocklock_attr;
 #if CLOCK_CALENDAR_PATCH
-Client *calendar_c = NULL;
 static int clock_x = 0;
 static int clock_y = 0;
 #endif // CLOCK_CALENDAR_PATCH
