@@ -952,6 +952,7 @@ applyrules(Client *c)
 
 	#if CLOCK_CALENDAR_PATCH
 	if (!strcmp(class, "Orage")) {
+		calendar_w = c->win;
 		c->x = clock_x;
 		c->y = clock_y;
 	}
@@ -4756,6 +4757,11 @@ unfocus(Client *c, int setfocus, Client *nextfocus)
 		XSetInputFocus(dpy, root, RevertToPointerRoot, CurrentTime);
 		XDeleteProperty(dpy, root, netatom[NetActiveWindow]);
 	}
+	#if CLOCK_CALENDAR_PATCH
+	if (c->win == calendar_w) {
+		kill_calendar();
+	}
+	#endif // CLOCK_CALENDAR_PATCH
 }
 
 void

@@ -4,6 +4,22 @@ pthread_mutexattr_t clocklock_attr;
 #if CLOCK_CALENDAR_PATCH
 static int clock_x = 0;
 static int clock_y = 0;
+static Window calendar_w = None;
+
+void kill_calendar() {
+	if (calendar_w == None)
+		return;
+
+	XEvent event = { 0 };
+	event.xclient.type = ClientMessage;
+	event.xclient.window = calendar_w;
+	event.xclient.message_type = XInternAtom(dpy, "WM_PROTOCOLS", True);
+	event.xclient.format = 32;
+	event.xclient.data.l[0] = XInternAtom(dpy, "WM_DELETE_WINDOW", False);
+	event.xclient.data.l[1] = CurrentTime;
+	XSendEvent(dpy, calendar_w, False, NoEventMask, &event);
+	calendar_w = None;
+}
 #endif // CLOCK_CALENDAR_PATCH
 
 int width_clock(Bar *bar, BarArg *a) {
