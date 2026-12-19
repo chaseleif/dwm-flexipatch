@@ -1358,6 +1358,9 @@ cleanup(void)
 	#if BAR_ALSA_PATCH && BAR_ALSAICON_PATCH
 	free_alsabar();
 	#endif // BAR_ALSA_PATCH | BAR_ALSAICON_PATCH
+	#if BAR_BRIGHTNESS_PATCH
+	cleanup_brightness();
+	#endif // BAR_BRIGHTNESS_PATCH
 	#if ALT_TAB_PATCH
 	alttabend();
 	#endif // ALT_TAB_PATCH
@@ -5634,11 +5637,6 @@ main(int argc, char *argv[])
 	scan();
 	#if AUTOSTART_PATCH
 	runautostart();
-	#endif
-	#if BAR_ALSA_PATCH
-	open_alsa();
-	set_alsabar();
-	close_alsa();
 	#endif
 	run();
 	#if BAR_CLOCK_PATCH

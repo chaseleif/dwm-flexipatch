@@ -23,6 +23,15 @@ void free_brightness() {
 	brightnessres = NULL;
 }
 
+void cleanup_brightness() {
+	free_brightness();
+#if BAR_BRIGHTNESSICON_PATCH
+	if (brightnessicon != None)
+		free_icon(brightnessicon);
+	brightnessicon = None;
+#endif // BAR_BRIGHTNESSICON_PATCH
+}
+
 int set_brightnessbar() {
 #if BAR_BRIGHTNESSICON_PATCH
 	const char *loadiconfile = NULL;

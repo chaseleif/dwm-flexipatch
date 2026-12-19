@@ -16,22 +16,8 @@ static int alsaiconwidth = 0;
 static int alsaiconheight = 0;
 #else
 static char alsatext[16] = "alsa";
-static int alsatext_int = 200;
+static int alsatext_int = -1;
 #endif // BAR_ALSAICON_PATCH
-/* retry to init the bar:
-we try to init the alsabar icon/text in dwm.c before run()
-this will work in some systems but others may not be able to init yet
-we can set a count of times to retry the connection to set bar text/icon
-In the draw function:
-	if the values are not set (alsatext_int==200 or alsaiconfile==erroricon)
-	and
-	if the number of retries is positive
-		then we decrement the retry count and attempt init again
-I didn't need this on my desktop, I needed 2 reiries on my laptop.
-If it inits before run() in dwm then this doesn't affect anything.
-Once it has been set this does nothing.
-*/
-static int alsaretriesleft = 5;
 
 void open_alsa() {
 	if (mixer)
@@ -178,19 +164,17 @@ int draw_alsabar(Bar *bar, BarArg *a) {
 #endif // BAR_ALSASLIDER_PATCH
 
 #if BAR_ALSAICON_PATCH
-	if (alsaiconfile == alsaiconerror && alsaretriesleft > 0) {
-		--alsaretriesleft;
+	if (alsaicon == None || (alsaiconfile == alsaiconerror && alsavol > -10)) {
+		--alsavol;
 		open_alsa();
 		set_alsabar();
 		close_alsa();
 	}
-	if (alsaicon == None)
-		return alsaiconwidth;
 	draw_icon(drw, a->x, (a->h - alsaiconheight) / 2, a->w, a->h, alsaicon);
 	return alsaiconwidth + ICONSPACING;
 #else
-	if (alsatext_int == 200 && alsaretriesleft > 0) {
-		--alsaretriesleft;
+	if (alsatext_int < 0 && alsavol > -10) {
+		--alsavol;
 		open_alsa();
 		set_alsabar();
 		close_alsa();
@@ -207,7 +191,7 @@ int click_alsabar(Bar *bar, Arg *arg, BarArg *a) {
 		close_alsa();
 	}
 #else
-	if (alsatext_int == 200) {
+	if (alsatext_int < 0) {
 		open_alsa();
 		update_alsabar();
 		close_alsa();
