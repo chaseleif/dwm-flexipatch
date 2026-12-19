@@ -86,7 +86,7 @@ void getbrightness() {
 			maxbrightness = pi->range && pi->num_values >= 2 ? pi->values[1] : 100;
 			pctbrightness = *(long*)data;
 
-			pctbrightness = (int)(100.0f * (pctbrightness - minbrightness) / (maxbrightness - minbrightness));
+			pctbrightness = (int)(0.5f + 100.0f * ((float)pctbrightness - minbrightness) / (maxbrightness - minbrightness));
 			XFree(data);
 			XFree(pi);
 			XRRFreeOutputInfo(oi);
@@ -110,7 +110,7 @@ void getbrightness() {
 				if (g->size > 0) {
 					minbrightness = 0;
 					maxbrightness = 100;
-					pctbrightness = (int)(100.0f * g->red[g->size-1] / 65535.0 + 0.5);
+					pctbrightness = (int)(0.5f + 100.0f * g->red[g->size-1] / 65535.0f);
 					XRRFreeGamma(g);
 					XRRFreeCrtcInfo(info);
 					return;
