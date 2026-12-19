@@ -78,7 +78,7 @@ int set_alsabar() {
 #if BAR_ALSAICON_PATCH
 	const char *loadiconfile;
 	unsigned int picw, pich;
-	if (alsamax == alsamin)
+	if (alsamax == alsamin || alsavol < 0)
 		loadiconfile = alsaiconerror;
 	else if (!alsamuted)
 		loadiconfile = alsaiconmuted;
