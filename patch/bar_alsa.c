@@ -92,12 +92,10 @@ int set_alsabar() {
 #if BAR_ALSAICON_PATCH
 	const char *loadiconfile;
 	unsigned int picw, pich;
-	if (alsamax == alsamin) {
+	if (alsamax == alsamin)
 		loadiconfile = alsaiconerror;
-	}
-	else if (!alsamuted) {
+	else if (!alsamuted)
 		loadiconfile = alsaiconmuted;
-	}
 	else {
 		const int pct = (int)((alsavol-alsamin)*100/(alsamax-alsamin));
 		if (pct < 40)
