@@ -30,72 +30,68 @@ void getbrightness() {
 		return;
 
 	Atom backlight = XInternAtom(dpy, "Backlight", True);
-	if (backlight == None) {
-		XRRFreeScreenResources(brightnessres);
-		brightnessres = NULL;
-		return;
-	}
-
-	for (int i = 0; i < brightnessres->noutput; ++i) {
-		RROutput output = brightnessres->outputs[i];
-		XRROutputInfo *oi = XRRGetOutputInfo(dpy, brightnessres, output);
-		if (!oi)
-			continue;
-		if (oi->connection != RR_Connected) {
-			XRRFreeOutputInfo(oi);
-			continue;
-		}
-
-		Atom *props = NULL;
-		int nprops = 0, has_backlight = 0;
-		props = XRRListOutputProperties(dpy, output, &nprops);
-		if (props) {
-			for (int j = 0; j < nprops; ++j) {
-				if (props[j] == backlight) {
-					has_backlight = 1;
-					break;
-				}
+	if (backlight != None) {
+		for (int i = 0; i < brightnessres->noutput; ++i) {
+			RROutput output = brightnessres->outputs[i];
+			XRROutputInfo *oi = XRRGetOutputInfo(dpy, brightnessres, output);
+			if (!oi)
+				continue;
+			if (oi->connection != RR_Connected) {
+				XRRFreeOutputInfo(oi);
+				continue;
 			}
-			XFree(props);
-		}
-		if (!has_backlight) {
-			XRRFreeOutputInfo(oi);
-			continue;
-		}
 
-		XRRPropertyInfo *pi = XRRQueryOutputProperty(dpy, output, backlight);
-		if (!pi) {
-			XRRFreeOutputInfo(oi);
-			continue;
-		}
+			Atom *props = NULL;
+			int nprops = 0, has_backlight = 0;
+			props = XRRListOutputProperties(dpy, output, &nprops);
+			if (props) {
+				for (int j = 0; j < nprops; ++j) {
+					if (props[j] == backlight) {
+						has_backlight = 1;
+						break;
+					}
+				}
+				XFree(props);
+			}
+			if (!has_backlight) {
+				XRRFreeOutputInfo(oi);
+				continue;
+			}
 
-		Atom actual_type;
-		int actual_format;
-		unsigned long nitems, bytes_after;
-		unsigned char *data = NULL;
+			XRRPropertyInfo *pi = XRRQueryOutputProperty(dpy, output, backlight);
+			if (!pi) {
+				XRRFreeOutputInfo(oi);
+				continue;
+			}
 
-		if (XRRGetOutputProperty(dpy, output, backlight, 0, 4, False, False,
-															AnyPropertyType, &actual_type, &actual_format,
-															&nitems, &bytes_after, &data) != Success ||
-				actual_format != 32 ||
-				nitems < 1) {
-			fprintf(stderr, "getbrightness: Couldn\'t read Backlight property\n");
-			if (data)
-				XFree(data);
+			Atom actual_type;
+			int actual_format;
+			unsigned long nitems, bytes_after;
+			unsigned char *data = NULL;
+
+			if (XRRGetOutputProperty(dpy, output, backlight, 0, 4, False, False,
+																AnyPropertyType, &actual_type, &actual_format,
+																&nitems, &bytes_after, &data) != Success ||
+					actual_format != 32 ||
+					nitems < 1) {
+				fprintf(stderr, "getbrightness: Couldn\'t read Backlight property\n");
+				if (data)
+					XFree(data);
+				XFree(pi);
+				XRRFreeOutputInfo(oi);
+				continue;
+			}
+
+			minbrightness = pi->range && pi->num_values >= 2 ? pi->values[0] : 0;
+			maxbrightness = pi->range && pi->num_values >= 2 ? pi->values[1] : 100;
+			pctbrightness = *(long*)data;
+
+			pctbrightness = (int)(100.0f * (pctbrightness - minbrightness) / (maxbrightness - minbrightness));
+			XFree(data);
 			XFree(pi);
 			XRRFreeOutputInfo(oi);
-			continue;
+			return;
 		}
-
-		minbrightness = pi->range && pi->num_values >= 2 ? pi->values[0] : 0;
-		maxbrightness = pi->range && pi->num_values >= 2 ? pi->values[1] : 100;
-		pctbrightness = *(long*)data;
-
-		pctbrightness = (int)(100.0f * (pctbrightness - minbrightness) / (maxbrightness - minbrightness));
-		XFree(data);
-		XFree(pi);
-		XRRFreeOutputInfo(oi);
-		return;
 	}
 	for (int i=0;i<brightnessres->ncrtc;++i) {
 		RRCrtc crtc = brightnessres->crtcs[i];
@@ -112,6 +108,8 @@ void getbrightness() {
 			XRRCrtcGamma *g = XRRGetCrtcGamma(dpy, crtc);
 			if (g) {
 				if (g->size > 0) {
+					minbrightness = 0;
+					maxbrightness = 100;
 					pctbrightness = (int)(100.0f * g->red[g->size-1] / 65535.0 + 0.5);
 					XRRFreeGamma(g);
 					XRRFreeCrtcInfo(info);
@@ -228,76 +226,73 @@ int setbrightness(long brightness) {
 		return 1;
 
 	Atom backlight = XInternAtom(dpy, "Backlight", True);
-	if (backlight == None) {
-		XRRFreeScreenResources(brightnessres);
-		brightnessres = NULL;
-		return 1;
-	}
-	for (int i = 0; i < brightnessres->noutput; ++i) {
-		RROutput output = brightnessres->outputs[i];
-		XRROutputInfo *oi = XRRGetOutputInfo(dpy, brightnessres, output);
-		if (!oi)
-			continue;
-		if (oi->connection != RR_Connected) {
-			XRRFreeOutputInfo(oi);
-			continue;
-		}
-
-		Atom *props = NULL;
-		int nprops = 0, has_backlight = 0;
-		props = XRRListOutputProperties(dpy, output, &nprops);
-		if (props) {
-			for (int j = 0; j < nprops; ++j) {
-				if (props[j] == backlight) {
-					has_backlight = 1;
-					break;
-				}
+	if (backlight != None) {
+		for (int i = 0; i < brightnessres->noutput; ++i) {
+			RROutput output = brightnessres->outputs[i];
+			XRROutputInfo *oi = XRRGetOutputInfo(dpy, brightnessres, output);
+			if (!oi)
+				continue;
+			if (oi->connection != RR_Connected) {
+				XRRFreeOutputInfo(oi);
+				continue;
 			}
-			XFree(props);
-		}
-		if (!has_backlight) {
-			XRRFreeOutputInfo(oi);
-			continue;
-		}
 
-		XRRPropertyInfo *pi = XRRQueryOutputProperty(dpy, output, backlight);
-		if (!pi) {
-			XRRFreeOutputInfo(oi);
-			continue;
-		}
+			Atom *props = NULL;
+			int nprops = 0, has_backlight = 0;
+			props = XRRListOutputProperties(dpy, output, &nprops);
+			if (props) {
+				for (int j = 0; j < nprops; ++j) {
+					if (props[j] == backlight) {
+						has_backlight = 1;
+						break;
+					}
+				}
+				XFree(props);
+			}
+			if (!has_backlight) {
+				XRRFreeOutputInfo(oi);
+				continue;
+			}
 
-		Atom actual_type;
-		int actual_format;
-		unsigned long nitems, bytes_after;
-		unsigned char *data = NULL;
+			XRRPropertyInfo *pi = XRRQueryOutputProperty(dpy, output, backlight);
+			if (!pi) {
+				XRRFreeOutputInfo(oi);
+				continue;
+			}
 
-		if (XRRGetOutputProperty(dpy, output, backlight, 0, 4, False, False,
-															AnyPropertyType, &actual_type, &actual_format,
-															&nitems, &bytes_after, &data) != Success ||
-				actual_format != 32 ||
-				nitems < 1) {
-			fprintf(stderr, "getbrightness: Couldn\'t read Backlight property\n");
-			if (data)
-				XFree(data);
+			Atom actual_type;
+			int actual_format;
+			unsigned long nitems, bytes_after;
+			unsigned char *data = NULL;
+
+			if (XRRGetOutputProperty(dpy, output, backlight, 0, 4, False, False,
+																AnyPropertyType, &actual_type, &actual_format,
+																&nitems, &bytes_after, &data) != Success ||
+					actual_format != 32 ||
+					nitems < 1) {
+				fprintf(stderr, "getbrightness: Couldn\'t read Backlight property\n");
+				if (data)
+					XFree(data);
+				XFree(pi);
+				XRRFreeOutputInfo(oi);
+				continue;
+			}
+
+			long min = pi->range && pi->num_values >= 2 ? pi->values[0] : 0;
+			long max = pi->range && pi->num_values >= 2 ? pi->values[1] : 100;
+
+			pctbrightness = brightness;
+			brightness = min + (max - min) * brightness / 100;
+			XRRChangeOutputProperty(dpy, output, backlight,
+															XA_INTEGER, 32, PropModeReplace,
+															(unsigned char*)&brightness, 1);
+			XFree(data);
 			XFree(pi);
 			XRRFreeOutputInfo(oi);
-			continue;
+			XFlush(dpy);
+			update_brightnessbar();
+			return 0;
 		}
-
-		long min = pi->range && pi->num_values >= 2 ? pi->values[0] : 0;
-		long max = pi->range && pi->num_values >= 2 ? pi->values[1] : 100;
-
-		pctbrightness = brightness;
-		brightness = min + (max - min) * brightness / 100;
-		XRRChangeOutputProperty(dpy, output, backlight,
-														XA_INTEGER, 32, PropModeReplace,
-														(unsigned char*)&brightness, 1);
-		XFree(data);
-		XFree(pi);
-		XRRFreeOutputInfo(oi);
-		XFlush(dpy);
-		update_brightnessbar();
-		return 0;
 	}
 	for (int i=0;i<brightnessres->ncrtc;++i) {
 		RRCrtc crtc = brightnessres->crtcs[i];
