@@ -16,7 +16,6 @@ static int brightnessiconheight = 0;
 static char brightnesstext[5] = "???";
 static int brightnesstext_int = -1;
 #endif // BAR_BRIGHTNESSICON_PATCH
-static int brightnessretriesleft = 5;
 
 void free_brightness() {
 	if (brightnessres)
@@ -79,26 +78,38 @@ int draw_brightnessbar(Bar *bar, BarArg *a) {
 		free_brightness();
 		set_brightnessbar();
 	}
-	else if (brightnessiconfile == brightnessiconerror && brightnessretriesleft > 0) {
-		--brightnessretriesleft;
+	else if (brightnessiconfile == brightnessiconerror && pctbrightness > -10) {
+		--pctbrightness;
 		getsetbrightness(-1);
 		free_brightness();
-		set_brightnessbar();
+		if (pctbrightness >= 0)
+			set_brightnessbar();
 	}
 	draw_icon(drw, a->x, (a->h - brightnessiconheight) / 2, a->w, a->h, brightnessicon);
 	return brightnessiconwidth + ICONSPACING;
 #else
-	if (brightnesstext_int < 0 && brightnessretriesleft > 0) {
-		--brightnessretriesleft;
+	if (brightnesstext_int < 0 && pctbrightness > -10) {
+		--pctbrightness;
 		getsetbrightness(-1);
 		free_brightness();
-		set_brightnessbar();
+		if (pctbrightness >= 0)
+			set_brightnessbar();
 	}
 	return drw_text(drw, a->x, a->y, a->w, a->h, lrpad / 2, brightnesstext, 0, True);
 #endif // BAR_BRIGHTNESSICON_PATCH
 }
 
 int click_brightnessbar(Bar *bar, Arg *arg, BarArg *a) {
+#if BAR_BRIGHTNESSICON_PATCH
+	if (brightnessiconfile == brightnessiconerror) {
+#else
+	if (brightnesstext_int < 0) {
+#endif // BAR_BRIGHTNESSICON_PATCH
+		getsetbrightness(-1);
+		free_brightness();
+		if (pctbrightness >= 0)
+			update_brightnessbar();
+	}
 	return ClkBrightness;
 }
 
@@ -113,12 +124,9 @@ void launch_brightness_slider(const Arg *arg) {
 		return;
 	}
 
-	const int x = brightness_x;
-	const int y = brightness_y;
-
 	slider_callback.chkbox_fn = NULL;
 	slider_callback.val_fn = &getsetbrightness;
-	run_slider(x, y, pctbrightness, 0, 100, 0);
+	run_slider(brightness_x, brightness_y, pctbrightness, 0, 100, 0);
 	free_brightness();
 }
 #endif // BAR_BRIGHTNESSSLIDER_PATCH
