@@ -200,6 +200,19 @@ int draw_alsabar(Bar *bar, BarArg *a) {
 }
 
 int click_alsabar(Bar *bar, Arg *arg, BarArg *a) {
+#if BAR_ALSAICON_PATCH
+	if (alsaiconfile == alsaiconerror) {
+		open_alsa();
+		update_alsabar();
+		close_alsa();
+	}
+#else
+	if (alsatext_int == 200) {
+		open_alsa();
+		update_alsabar();
+		close_alsa();
+	}
+#endif // BAR_ALSAICON_PATCH
 	return ClkAlsa;
 }
 
