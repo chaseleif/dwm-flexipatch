@@ -125,8 +125,11 @@ void launch_brightness_slider(const Arg *arg) {
 
 /* if brightness < 0 then it is get, otherwise it is set (0-100) */
 int getsetbrightness(long brightness) {
-	if (brightness < 0)
+	if (brightness < 0) {
 		brightnessres = XRRGetScreenResourcesCurrent(dpy, root);
+		if (!brightnessres)
+			return 1;
+	}
 	else if (!brightnessres)
 		return 1;
 	else if (brightness > 100) {
