@@ -491,7 +491,11 @@ static const char *launchericonfiles[] = {
 
 #if COOL_AUTOSTART_PATCH
 static const char *const autostart[] = {
-	"st", NULL,
+	"xscreensaver", "--no-splash", NULL,
+	"pulseaudio", "-D", NULL,
+	"picom", "--daemon", NULL,
+	"numlockx", NULL,
+	"/home/chaseleif/.local/bin/fehshuffle", "startup", NULL,
 	NULL /* terminate */
 };
 #endif // COOL_AUTOSTART_PATCH

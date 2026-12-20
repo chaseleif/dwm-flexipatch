@@ -3863,6 +3863,12 @@ setfullscreen(Client *c, int fullscreen)
 			PropModeReplace, (unsigned char*)&netatom[NetWMFullscreen], 1);
 		c->isfullscreen = 1;
 		c->oldbw = c->bw;
+		#if TOGGLEFULLSCREEN_RESTORESTATE_PATCH
+		c->oldx = c->x;
+		c->oldy = c->y;
+		c->oldw = c->w;
+		c->oldh = c->h;
+		#endif // TOGGLEFULLSCREEN_RESTORESTATE_PATCH
 		c->oldstate = c->isfloating;
 		c->bw = 0;
 		c->isfloating = 1;
@@ -3874,10 +3880,17 @@ setfullscreen(Client *c, int fullscreen)
 		c->isfullscreen = 0;
 		c->bw = c->oldbw;
 		c->isfloating = c->oldstate;
+		#if TOGGLEFULLSCREEN_RESTORESTATE_PATCH
+		c->x = c->oldx;
+		c->y = c->oldy;
+		c->w = c->oldw;
+		c->h = c->oldh;
+		#else
 		c->x = MAX(m->mx, c->oldx);
 		c->y = MAX(m->my, c->oldy);
 		c->w = MIN(c->oldw, m->mw - (c->x - m->mx));
 		c->h = MIN(c->oldh, m->mh - (c->y - m->my));
+		#endif // TOGGLEFULLSCREEN_RESTORESTATE_PATCH
 		resizeclient(c, c->x, c->y, c->w, c->h);
 		arrange(m);
 	}

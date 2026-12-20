@@ -242,7 +242,7 @@
 /* The strut properties "reserve" a portion of the screen.
  * Setting the strut keeps the bar's space from being available to other windows.
  */
-#define BAR_SET_STRUT_PATCH 1
+#define BAR_SET_STRUT_PATCH 0
 
 /* The systray patch adds systray for the status bar.
  * https://dwm.suckless.org/patches/systray/
@@ -603,7 +603,7 @@
  * than the original ~/.dwm folder.
  * https://dwm.suckless.org/patches/autostart/
  */
-#define AUTOSTART_PATCH 1
+#define AUTOSTART_PATCH 0
 
 /* By default, windows that are not visible when requesting a resize/move will not
  * get resized/moved. With this patch, they will.
@@ -622,7 +622,7 @@
  *
  * https://github.com/bakkeby/patches/wiki/banish
  */
-#define BANISH_PATCH 0
+#define BANISH_PATCH 1
 
 /* This patch adds proper support for Right-To-Left languages. (such as Farsi, Arabic or Hebrew).
  *
@@ -696,7 +696,7 @@
  * then all processes from autostart array will be killed.
  * https://dwm.suckless.org/patches/cool_autostart/
  */
-#define COOL_AUTOSTART_PATCH 0
+#define COOL_AUTOSTART_PATCH 1
 
 /* The cyclelayouts patch lets you cycle through all your layouts.
  * https://dwm.suckless.org/patches/cyclelayouts/
@@ -866,7 +866,7 @@
  *
  * https://github.com/bakkeby/patches/wiki/steam
  */
-#define GAMES_PATCH 1
+#define GAMES_PATCH 0
 
 /* Originally this was the winicon patch, but is now an interface for loading icons.
  * Patches that require this, set above, will auto-enable this patch as necessary.
@@ -1345,7 +1345,7 @@
  *
  * https://github.com/bakkeby/patches/wiki/steam
  */
-#define STEAM_PATCH 1
+#define STEAM_PATCH 0
 
 /* Adds toggleable keyboard shortcut to make a client 'sticky', i.e. visible on all tags.
  * https://dwm.suckless.org/patches/sticky/
@@ -1481,6 +1481,10 @@
  * https://github.com/bakkeby/patches/blob/master/dwm/dwm-togglefullscreen-6.2.diff
  */
 #define TOGGLEFULLSCREEN_PATCH 1
+
+/* This patch modifies TOGGLEFULLSCREEN to record old x/y/w/h and restore it
+ */
+#define TOGGLEFULLSCREEN_RESTORESTATE_PATCH 1
 
 /* This patch allows for the bar position (top or bottom) to be toggled during runtime.
  * https://dwm.suckless.org/patches/toggletopbar/
