@@ -78,7 +78,7 @@ int width_brightnessbar(Bar *bar, BarArg *a) {
 int draw_brightnessbar(Bar *bar, BarArg *a) {
 #if BAR_BRIGHTNESSSLIDER_PATCH
 	brightness_x = a->x;
-	brightness_y = a->y+a->h;
+	brightness_y = (topbar)? a->y + a->h : bar->by;
 #endif // BAR_BRIGHTNESSSLIDER_PATCH
 
 #if BAR_BRIGHTNESSICON_PATCH

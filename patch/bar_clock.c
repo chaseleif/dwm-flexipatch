@@ -36,7 +36,11 @@ int width_clock(Bar *bar, BarArg *a) {
 int draw_clock(Bar *bar, BarArg *a) {
 #if CLOCK_CALENDAR_PATCH
 	clock_x = a->x;
-	clock_y = a->y + a->h;
+	#if BAR_BORDER_PATCH
+	clock_y = (topbar)? a->y + a->h : bar->by - calendar_h - borderpx - barborderpx;
+	#else
+	clock_y = (topbar)? a->y + a->h : bar->by - calendar_h - borderpx * 2;
+	#endif // BAR_BORDER_PATCH
 #endif // CLOCK_CALENDAR_PATCH
 	int x = 0;
 	if (atomic_load(&runclock)) {

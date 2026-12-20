@@ -462,6 +462,12 @@ static const char strftime_format[] = "%a %d %b %R";
 /* clock update frequency (in seconds) */
 static const int clockthreadfrequency = 3;
 #endif // BAR_CLOCK_PATCH
+#if CLOCK_CALENDAR_PATCH
+/* ~/.config/orage/oragerc shows, e.g., "Main window size Y=148"
+ * this is only needed/used when using a bottom bar
+ */
+static const int calendar_h = 148;
+#endif // CLOCK_CALENDAR_PATCH
 
 #if BAR_LAYOUTMENU_PATCH
 static const char *layoutmenu_cmd = "layoutmenu.sh";

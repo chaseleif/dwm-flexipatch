@@ -39,6 +39,21 @@ void run_slider(int x, int y, slider_settings *slider) {
 	const int chk_y = box_y + box_w + pad;
 	const int height = (slider->chkbox_fn)? chk_y + chk_h + pad : pct_y + pct_h + pad;
 
+	if (!topbar) {
+		#if BAR_BORDER_PATCH
+		y -= height + borderpx + barborderpx;
+		#else
+		y -= height + borderpx * 2;
+		#endif // BAR_BORDER_PATCH
+	}
+	else {
+		#if BAR_BORDER_PATCH
+		y += borderpx + barborderpx;
+		#else
+		y += borderpx * 2;
+		#endif // BAR_BORDER_PATCH
+	}
+
 	/* prepare the window */
 	const int borderwidth = 0;
 	XSetWindowAttributes wa = {

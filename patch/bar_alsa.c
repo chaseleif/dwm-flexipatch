@@ -160,7 +160,7 @@ int width_alsabar(Bar *bar, BarArg *a) {
 int draw_alsabar(Bar *bar, BarArg *a) {
 #if BAR_ALSASLIDER_PATCH
 	alsaslider_x = a->x;
-	alsaslider_y = a->y+a->h;
+	alsaslider_y = (topbar)? a->y + a->h : bar->by;
 #endif // BAR_ALSASLIDER_PATCH
 
 #if BAR_ALSAICON_PATCH
