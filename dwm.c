@@ -1057,7 +1057,15 @@ applyrules(Client *c)
 	if (!strcmp(class, "Orage") && calendar_w == None) {
 		calendar_w = c->win;
 		c->x = clock_x;
-		c->y = clock_y;
+		#if BAR_BORDER_PATCH
+		c->y = (topbar)?
+			clock_y + borderpx + barborderpx :
+			clock_y - calendar_h - borderpx - barborderpx;
+		#else
+		c->y = (topbar)?
+			clock_y + borderpx * 2 :
+			clock_y - calendar_h - borderpx * 2;
+		#endif // BAR_BORDER_PATCH
 	}
 	#endif // CLOCK_CALENDAR_PATCH
 
