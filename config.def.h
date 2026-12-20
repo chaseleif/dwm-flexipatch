@@ -309,7 +309,7 @@ static char selfloatbgcolor[]            = "#117799";
 #endif // BAR_FLEXWINTITLE_PATCH
 
 #if BAR_ALPHA_PATCH
-static const unsigned int baralpha = 0xa0;
+static const unsigned int baralpha = 0xbd;
 static const unsigned int borderalpha = OPAQUE;
 static const unsigned int alphas[][3] = {
 	/*                       fg      bg        border     */
@@ -1129,18 +1129,6 @@ ResourcePref resources[] = {
 /* alsa device */
 static const char *alsamixer_device="default";
 static const char *alsacontrol_name="Master";
-/* padding between elements and window edge */
-static const int alsabar_hpad = 2;
-static const int alsabar_vpad = 4;
-/* internal spacing between elements */
-static const int alsabar_spacing = 4;
-/* width of the window */
-static const int alsabar_width = 32;
-/* width and height of the slider bar */
-static const int alsabar_slider_width = 8;
-static const int alsabar_slider_height = 50;
-/* side length of mute box square */
-const int alsabar_muteboxsz = 10;
 #endif // BAR_ALSA_PATCH
 
 static const char *scrotcmd[] = {

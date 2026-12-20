@@ -9,29 +9,38 @@ void run_slider(int x, int y, slider_settings *slider) {
 	const long step = range / 10;
 	const long tick = range / 100;
 
-	/* dimensions and origins from the top */
-	unsigned int mutetext_w, mutetext_h, pcttext_w, pcttext_h;
-	drw_font_getexts(drw->fonts, "mute", 4, &mutetext_w, &mutetext_h);
-	drw_font_getexts(drw->fonts, "100%", 4, &pcttext_w, &pcttext_h);
-	const int width = (alsabar_width>=mutetext_w)?
-										alsabar_width : mutetext_w;
-	const int bar_w = (alsabar_slider_width<=width)?
-										alsabar_slider_width : width;
-	const int bar_h = alsabar_slider_height;
-	const int bar_x = (width - bar_w)/2;
-	const int bar_y = alsabar_vpad;
-	const int pcttext_x = (width - pcttext_w)/2;
-	const int pcttext_y = bar_y + bar_h + ICONSPACING;
-	const int chkbox_w = alsabar_muteboxsz;
-	const int chkbox_x = (width - chkbox_w)/2;
-	const int chkbox_y = pcttext_y + mutetext_h + ICONSPACING;
-	const int mutetext_x = (width - mutetext_w)/2;
-	const int mutetext_y = chkbox_y + chkbox_w + alsabar_vpad;
-	const int height = (slider->chkbox_fn)?
-										mutetext_y + mutetext_h + alsabar_vpad : pcttext_y + pcttext_h;
+	/* text */
+	unsigned int len, pct_w[3], pct_h, chk_w=0, chk_h=0;
+	if (slider->chkbox_text) {
+		len = (unsigned int)strlen(slider->chkbox_text);
+		drw_font_getexts(drw->fonts, slider->chkbox_text, len, &chk_w, &chk_h);
+	}
+	drw_font_getexts(drw->fonts, "9%", 2, &pct_w[0], &pct_h);
+	drw_font_getexts(drw->fonts, "99%", 3, &pct_w[1], &pct_h);
+	drw_font_getexts(drw->fonts, "999%", 4, &pct_w[2], &pct_h);
+
+	/* pos and dims */
+	const int pad = 5;
+	const int width = (int)(chk_w > pct_w[2])? chk_w + pad * 2: pct_w[2] + pad * 2;
+	const int slider_w = (int)(pct_w[2] / 3);
+	const int slider_h = slider_w * 8;
+	const int slider_x = (width - slider_w) / 2;
+	const int slider_y = pad;
+	const int pct_x[3] = {
+		(width - pct_w[0]) / 2,
+		(width - pct_w[1]) / 2,
+		(width - pct_w[2]) / 2
+	};
+	const int pct_y = slider_y + slider_h + pad;
+	const int box_w = slider_w;
+	const int box_x = slider_x;
+	const int box_y = pct_y + pct_h + pad;
+	const int chk_x = (width - chk_w)/2;
+	const int chk_y = box_y + box_w + pad;
+	const int height = (slider->chkbox_fn)? chk_y + chk_h + pad : pct_y + pct_h + pad;
 
 	/* prepare the window */
-	int borderwidth = 0;
+	const int borderwidth = 0;
 	XSetWindowAttributes wa = {
 		.override_redirect = True,
 		#if BAR_ALPHA_PATCH
@@ -83,23 +92,27 @@ void run_slider(int x, int y, slider_settings *slider) {
 			XClearWindow(dpy, window);
 			drw_setscheme(drw, scheme[SchemeNorm]);
 			drw_rect(drw, 0, 0, width, height, 1, 1);
-			drw_setscheme(drw, scheme[SchemeHidNorm]);
-			drw_rect(drw, bar_x, bar_y, bar_w, bar_h, 1, 0);
-			drw_setscheme(drw, scheme[SchemeNorm]);
 
+			drw_setscheme(drw, scheme[SchemeHidNorm]);
+			drw_rect(drw, slider_x, slider_y, slider_w, slider_h, 1, 0);
+
+			drw_setscheme(drw, scheme[SchemeNorm]);
 			const int pct = (int)((currentval - slider->min) * 100 / range);
-			const int pctfilled = bar_h * pct / 100;
-			const int fill_y = bar_y + bar_h - pctfilled;
-			drw_rect(drw, bar_x, fill_y, bar_w, pctfilled, 1, 0);
+			const int pctfilled = slider_h * pct / 100;
+			const int fill_y = slider_y + slider_h - pctfilled;
+			drw_rect(drw, slider_x, fill_y, slider_w, pctfilled, 1, 0);
 
 			char pcttext[5];
 			snprintf(pcttext, sizeof(pcttext), "%d%%", pct);
-			drw_text(drw, pcttext_x, pcttext_y,
-							pcttext_w, pcttext_h, 0, pcttext, 0, 0);
+			if (pct < 10)
+				drw_text(drw, pct_x[0], pct_y, pct_w[0], pct_h, 0, pcttext, 0, 0);
+			else if (pct < 100)
+				drw_text(drw, pct_x[1], pct_y, pct_w[1], pct_h, 0, pcttext, 0, 0);
+			else
+				drw_text(drw, pct_x[2], pct_y, pct_w[2], pct_h, 0, pcttext, 0, 0);
 			if (slider->chkbox_fn) {
-				drw_rect(drw, chkbox_x, chkbox_y, chkbox_w, chkbox_w, !(*slider->chkbox), 0);
-				drw_text(drw, mutetext_x, mutetext_y,
-								mutetext_w, mutetext_h, 0, "mute", 0, 0);
+				drw_rect(drw, box_x, box_y, box_w, box_w, !(*slider->chkbox), 0);
+				drw_text(drw, chk_x, chk_y, chk_w, chk_h, 0, slider->chkbox_text, 0, 0);
 			}
 			drw_map(drw, window, 0, 0, width, height);
 		}
@@ -150,35 +163,34 @@ void run_slider(int x, int y, slider_settings *slider) {
 				;
 			/* within the checkbox button */
 			else if (slider->chkbox_fn &&
-					event.xbutton.x >= chkbox_x &&
-					event.xbutton.x <= chkbox_x + chkbox_w &&
-					event.xbutton.y >= chkbox_y &&
-					event.xbutton.y <= chkbox_y + chkbox_w) {
+					event.xbutton.x >= box_x &&
+					event.xbutton.x <= box_x + box_w &&
+					event.xbutton.y >= box_y &&
+					event.xbutton.y <= box_y + box_w) {
 				if (slider->chkbox_fn())
 					break;
 				XClearArea(dpy, window, 0, 0, 0, 0, True);
 			}
 			/* within the slider bar */
-			else if (event.xbutton.x >= bar_x &&
-								event.xbutton.x <= bar_x + bar_w &&
-								event.xbutton.y >= bar_y &&
-								event.xbutton.y <= bar_y+bar_h) {
+			else if (event.xbutton.x >= slider_x &&
+								event.xbutton.x <= slider_x + slider_w &&
+								event.xbutton.y >= slider_y &&
+								event.xbutton.y <= slider_y + slider_h) {
 				dragging = 1;
 				preclick_val = *slider->val;
-				*slider->val = slider_value(event.xbutton.y, bar_y, bar_h, slider->min, slider->max);
+				*slider->val = slider_value(event.xbutton.y, slider_y, slider_h, slider->min, slider->max);
 			}
 		}
 		/* drag slider */
 		else if (event.type == MotionNotify && dragging) {
-			/* went outside of the slider, release drag */
-			if (event.xbutton.x < 0 || event.xbutton.y < 0 ||
-					event.xbutton.x > width || event.xbutton.y > height) {
+			/* release drag if position goes out-of-bounds to the left or right */
+			if (event.xbutton.x + pad < 0 || event.xbutton.x - pad > width) {
 				dragging = 0;
 				/* restore value to previous value */
 				*slider->val = preclick_val;
 			}
 			else {
-				*slider->val = slider_value(event.xmotion.y, bar_y, bar_h, slider->min, slider->max);
+				*slider->val = slider_value(event.xmotion.y, slider_y, slider_h, slider->min, slider->max);
 			}
 		}
 		/* ensure we're not dragging */
