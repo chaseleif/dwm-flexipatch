@@ -4,8 +4,8 @@ long slider_value(int y, int top, int height, long min, long max) {
 	return max - ((long)(y-top)*(max-min)+height/2)/height;
 }
 
-void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
-	const long range = max-min;
+void run_slider(int x, int y, slider_settings *slider) {
+	const long range = slider->max - slider->min;
 	const long step = range / 10;
 	const long tick = range / 100;
 
@@ -27,7 +27,7 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 	const int chkbox_y = pcttext_y + mutetext_h + ICONSPACING;
 	const int mutetext_x = (width - mutetext_w)/2;
 	const int mutetext_y = chkbox_y + chkbox_w + alsabar_vpad;
-	const int height = (slider_callback.chkbox_fn)?
+	const int height = (slider->chkbox_fn)?
 										mutetext_y + mutetext_h + alsabar_vpad : pcttext_y + pcttext_h;
 
 	/* prepare the window */
@@ -73,11 +73,11 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 
 	/* event loop */
 	int dragging = 0;
-	long preclick_val = val;
+	long preclick_val = *slider->val;
 	do {
 		XEvent event;
 		XNextEvent(dpy, &event);
-		const long currentval = val;
+		const long currentval = *slider->val;
 		/* draw the screen */
 		if (event.type == Expose) {
 			XClearWindow(dpy, window);
@@ -87,7 +87,7 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 			drw_rect(drw, bar_x, bar_y, bar_w, bar_h, 1, 0);
 			drw_setscheme(drw, scheme[SchemeNorm]);
 
-			const int pct = (int)((val-min)*100/range);
+			const int pct = (int)((currentval - slider->min) * 100 / range);
 			const int pctfilled = bar_h * pct / 100;
 			const int fill_y = bar_y + bar_h - pctfilled;
 			drw_rect(drw, bar_x, fill_y, bar_w, pctfilled, 1, 0);
@@ -96,8 +96,8 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 			snprintf(pcttext, sizeof(pcttext), "%d%%", pct);
 			drw_text(drw, pcttext_x, pcttext_y,
 							pcttext_w, pcttext_h, 0, pcttext, 0, 0);
-			if (slider_callback.chkbox_fn) {
-				drw_rect(drw, chkbox_x, chkbox_y, chkbox_w, chkbox_w, !chkbox_state, 0);
+			if (slider->chkbox_fn) {
+				drw_rect(drw, chkbox_x, chkbox_y, chkbox_w, chkbox_w, !(*slider->chkbox), 0);
 				drw_text(drw, mutetext_x, mutetext_y,
 								mutetext_w, mutetext_h, 0, "mute", 0, 0);
 			}
@@ -108,22 +108,22 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 			int handled = 1;
 			switch(XLookupKeysym(&event.xkey, 0)) {
 				case XK_Home:
-					val = max;
+					*slider->val = slider->max;
 					break;
 				case XK_Page_Up:
-					val += step;
+					*slider->val += step;
 					break;
 				case XK_Up:
-					val += tick;
+					*slider->val += tick;
 					break;
 				case XK_Down:
-					val -= tick;
+					*slider->val -= tick;
 					break;
 				case XK_Page_Down:
-					val -= step;
+					*slider->val -= step;
 					break;
 				case XK_End:
-					val = min;
+					*slider->val = slider->min;
 					break;
 				default:
 					handled = 0;
@@ -137,10 +137,10 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 		else if (event.type == ButtonPress) {
 			/* mwheel down */
 			if (event.xbutton.button == Button4)
-				val += tick;
+				*slider->val += tick;
 			/* mwheel up */
 			else if (event.xbutton.button == Button5)
-				val -= tick;
+				*slider->val -= tick;
 			/* destroy slider on click not within slider */
 			else if (event.xbutton.x < 0 || event.xbutton.y < 0 ||
 								event.xbutton.x > width || event.xbutton.y > height)
@@ -149,12 +149,13 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 			else if (event.xbutton.button != Button1)
 				;
 			/* within the checkbox button */
-			else if (slider_callback.chkbox_fn &&
+			else if (slider->chkbox_fn &&
 					event.xbutton.x >= chkbox_x &&
 					event.xbutton.x <= chkbox_x + chkbox_w &&
 					event.xbutton.y >= chkbox_y &&
 					event.xbutton.y <= chkbox_y + chkbox_w) {
-				chkbox_state = slider_callback.chkbox_fn();
+				if (slider->chkbox_fn())
+					break;
 				XClearArea(dpy, window, 0, 0, 0, 0, True);
 			}
 			/* within the slider bar */
@@ -163,8 +164,8 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 								event.xbutton.y >= bar_y &&
 								event.xbutton.y <= bar_y+bar_h) {
 				dragging = 1;
-				preclick_val = val;
-				val = slider_value(event.xbutton.y, bar_y, bar_h, min, max);
+				preclick_val = *slider->val;
+				*slider->val = slider_value(event.xbutton.y, bar_y, bar_h, slider->min, slider->max);
 			}
 		}
 		/* drag slider */
@@ -174,10 +175,10 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 					event.xbutton.x > width || event.xbutton.y > height) {
 				dragging = 0;
 				/* restore value to previous value */
-				val = preclick_val;
+				*slider->val = preclick_val;
 			}
 			else {
-				val = slider_value(event.xmotion.y, bar_y, bar_h, min, max);
+				*slider->val = slider_value(event.xmotion.y, bar_y, bar_h, slider->min, slider->max);
 			}
 		}
 		/* ensure we're not dragging */
@@ -185,12 +186,12 @@ void run_slider(int x, int y, long val, long min, long max, int chkbox_state) {
 			dragging = 0;
 		}
 		/* clamp value into range and adjust as-needed */
-		if (val > max)
-			val = max;
-		if (val < min)
-			val = min;
-		if (val != currentval) {
-			if (slider_callback.val_fn(val))
+		if (*slider->val > slider->max)
+			*slider->val = slider->max;
+		if (*slider->val < slider->min)
+			*slider->val = slider->min;
+		if (*slider->val != currentval) {
+			if (slider->val_fn(currentval))
 				break;
 			XClearArea(dpy, window, 0, 0, 0, 0, True);
 		}

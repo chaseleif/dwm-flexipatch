@@ -211,32 +211,40 @@ void launch_alsa_slider(const Arg *arg) {
 	const int x = alsaslider_x;
 	const int y = alsaslider_y;
 
-	slider_callback.chkbox_fn = &alsa_togglemute;
-	slider_callback.val_fn = &alsa_slidervolchange;
-	run_slider(x, y, alsavol, alsamin, alsamax, alsamuted);
+	slider_settings slider = {
+		.min = alsamin,
+		.max = alsamax,
+		.val = &alsavol,
+		.chkbox = &alsamuted,
+		.val_fn = &alsa_volchanged,
+		.chkbox_fn = &alsa_togglemute,
+		.chkbox_text = "mute"
+	};
+	run_slider(x, y, &slider);
 	close_alsa();
 }
 
 int alsa_togglemute() {
-	if (alsamuted >= 0) {
-		alsamuted = !alsamuted;
-		const int err = snd_mixer_selem_set_playback_switch_all(elem, alsamuted);
-		if (err < 0) {
-			fprintf(stderr, "ALSA mixer operation failed: %s\n", snd_strerror(err));
-			alsamuted = -1;
-		}
-		update_alsabar();
+	if (alsamuted < 0)
+		return 0;
+	alsamuted = !alsamuted;
+	const int err = snd_mixer_selem_set_playback_switch_all(elem, alsamuted);
+	if (err < 0) {
+		fprintf(stderr, "ALSA mixer operation failed: %s\n", snd_strerror(err));
+		alsamuted = -1;
+		return 1;
 	}
-	return alsamuted;
+	update_alsabar();
+	return 0;
 }
 
-int alsa_slidervolchange(long volume) {
-	const int err = snd_mixer_selem_set_playback_volume_all(elem, volume);
+int alsa_volchanged(long previousvolume) {
+	const int err = snd_mixer_selem_set_playback_volume_all(elem, alsavol);
 	if (err < 0) {
+		alsavol = previousvolume;
 		fprintf(stderr, "ALSA mixer operation failed: %s\n", snd_strerror(err));
 		return 1;
 	}
-	alsavol = volume;
 	update_alsabar();
 	return 0;
 }

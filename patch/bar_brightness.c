@@ -1,4 +1,4 @@
-static int pctbrightness = -1;
+static long pctbrightness = -1;
 static long maxbrightness = -1;
 static long minbrightness = -1;
 static XRRScreenResources *brightnessres = NULL;
@@ -128,15 +128,27 @@ void launch_brightness_slider(const Arg *arg) {
 	if (!brightnessres)
 		return;
 	if (pctbrightness < 0 || pctbrightness > 100) {
-		fprintf(stderr, "launch_brightness_slider: brightness %d is OOB\n", pctbrightness);
+		fprintf(stderr, "launch_brightness_slider: brightness %ld is OOB\n", pctbrightness);
 		free_brightness();
 		return;
 	}
 
-	slider_callback.chkbox_fn = NULL;
-	slider_callback.val_fn = &getsetbrightness;
-	run_slider(brightness_x, brightness_y, pctbrightness, 0, 100, 0);
+	slider_settings slider = {
+		.min = 0,
+		.max = 100,
+		.val = &pctbrightness,
+		.chkbox = NULL,
+		.val_fn = &brightness_changed,
+		.chkbox_fn = NULL,
+		.chkbox_text = NULL
+	};
+	run_slider(brightness_x, brightness_y, &slider);
 	free_brightness();
+}
+
+int brightness_changed(long previousbrightness) {
+	(void)previousbrightness;
+	return (getsetbrightness(pctbrightness));
 }
 #endif // BAR_BRIGHTNESSSLIDER_PATCH
 
@@ -213,7 +225,7 @@ int getsetbrightness(long brightness) {
 				minbrightness = min;
 				maxbrightness = max;
 				pctbrightness = *(long*)data;
-				pctbrightness = (int)(0.5f + 100.0f * ((float)pctbrightness - minbrightness) / (maxbrightness - minbrightness));
+				pctbrightness = (long)(0.5f + 100.0f * ((float)pctbrightness - minbrightness) / (maxbrightness - minbrightness));
 			}
 			else {
 				pctbrightness = (int)brightness;
@@ -251,7 +263,7 @@ int getsetbrightness(long brightness) {
 					if (g->size > 0) {
 						minbrightness = 0;
 						maxbrightness = 100;
-						pctbrightness = (int)(0.5f + 100.0f * g->red[g->size-1] / 65535.0f);
+						pctbrightness = (long)(0.5f + 100.0f * g->red[g->size-1] / 65535.0f);
 						XRRFreeGamma(g);
 						XRRFreeCrtcInfo(info);
 						return 0;

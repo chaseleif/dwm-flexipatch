@@ -14,5 +14,5 @@ static int click_alsabar(Bar *bar, Arg *arg, BarArg *a);
 #if BAR_ALSASLIDER_PATCH
 static void launch_alsa_slider(const Arg *arg);
 static int alsa_togglemute();
-static int alsa_slidervolchange(long volume);
+static int alsa_volchanged(long previousvolume);
 #endif // BAR_ALSASLIDER_PATCH
