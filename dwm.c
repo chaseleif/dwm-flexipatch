@@ -1084,9 +1084,8 @@ applyrules(Client *c)
 	c->tags = c->tags & TAGMASK ? c->tags & TAGMASK : c->mon->tagset[c->mon->seltags];
 	#endif // EMPTYVIEW_PATCH
 	#if TAGACTIVEVIEW_PATCH
-	const unsigned int view = c->mon->tagset[c->mon->seltags];
-	if (view)
-		c->tags = 1u << __builtin_ctz(view);
+	if (c->mon->tagset[c->mon->seltags])
+		c->tags = c->mon->tagset[c->mon->seltags];
 	#endif // TAGACTIVEVIEW_PATCH
 }
 
