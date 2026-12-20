@@ -1,6 +1,6 @@
 struct slider_settings {
-	long min;
-	long max;
+	const long min;
+	const long max;
 	long *val;
 	int *chkbox;
 	int (*val_fn)(long);
@@ -8,5 +8,6 @@ struct slider_settings {
 	const char *chkbox_text;
 };
 typedef struct slider_settings slider_settings;
+
 static long slider_value(int y, int top, int height, long min, long max);
 static void run_slider(int x, int y, slider_settings *slider);

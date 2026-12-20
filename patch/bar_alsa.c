@@ -206,11 +206,6 @@ void launch_alsa_slider(const Arg *arg) {
 	if (!mixer)
 		return;
 
-	update_alsabar();
-
-	const int x = alsaslider_x;
-	const int y = alsaslider_y;
-
 	slider_settings slider = {
 		.min = alsamin,
 		.max = alsamax,
@@ -220,7 +215,7 @@ void launch_alsa_slider(const Arg *arg) {
 		.chkbox_fn = &alsa_togglemute,
 		.chkbox_text = "mute"
 	};
-	run_slider(x, y, &slider);
+	run_slider(alsaslider_x, alsaslider_y, &slider);
 	close_alsa();
 }
 
