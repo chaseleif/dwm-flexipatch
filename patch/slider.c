@@ -39,6 +39,10 @@ void run_slider(int x, int y, slider_settings *slider) {
 	const int chk_y = box_y + box_w + pad;
 	const int height = (slider->chkbox_fn)? chk_y + chk_h + pad : pct_y + pct_h + pad;
 
+	x -= width / 2;
+	if (x < 0)
+		x = 0;
+
 	#if BAR_BORDER_PATCH
 	y = (topbar)?
 		y + borderpx + barborderpx :
