@@ -950,19 +950,6 @@ applyrules(Client *c)
 		c->issteam = 1;
 	#endif // STEAM_PATCH
 
-	#if CLOCK_CALENDAR_PATCH
-	if (!strcmp(class, "Orage")) {
-		if (calendar_w == None) {
-			calendar_w = c->win;
-		}
-		c->x = clock_x;
-		c->y = clock_y;
-	}
-	else if (calendar_w != None) {
-		kill_calendar();
-	}
-	#endif // CLOCK_CALENDAR_PATCH
-
 	for (i = 0; i < LENGTH(rules); i++) {
 		r = &rules[i];
 		if ((!r->title || strstr(c->name, r->title))
@@ -1066,6 +1053,14 @@ applyrules(Client *c)
 			#endif // ONLY_ONE_RULE_MATCH_PATCH
 		}
 	}
+	#if CLOCK_CALENDAR_PATCH
+	if (!strcmp(class, "Orage") && calendar_w == None) {
+		calendar_w = c->win;
+		c->x = clock_x;
+		c->y = clock_y;
+	}
+	#endif // CLOCK_CALENDAR_PATCH
+
 	if (ch.res_class)
 		XFree(ch.res_class);
 	if (ch.res_name)
@@ -2254,6 +2249,16 @@ focus(Client *c)
 	if (selmon->sel && selmon->sel != c)
 		unfocus(selmon->sel, 0, c);
 	if (c) {
+		#if CLOCK_CALENDAR_PATCH
+		XClassHint ch = { NULL, NULL };
+		XGetClassHint(dpy, c->win, &ch);
+		if (calendar_w != None && (!ch.res_class || strcmp(ch.res_class, "Orage")))
+			kill_calendar();
+		if (ch.res_class)
+			XFree(ch.res_class);
+		if (ch.res_name)
+			XFree(ch.res_name);
+		#endif // CLOCK_CALENDAR_PATCH
 		if (c->mon != selmon)
 			selmon = c->mon;
 		if (c->isurgent)

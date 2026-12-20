@@ -14,6 +14,7 @@ static bool runclock;
 static void *updateclock(void *arg);
 
 #if CLOCK_CALENDAR_PATCH
+static void calendar_click(const Arg *arg);
 static void kill_calendar();
 #endif // CLOCK_CALENDAR_PATCH
 

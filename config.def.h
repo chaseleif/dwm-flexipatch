@@ -1626,7 +1626,7 @@ static const Button buttons[] = {
 	{ ClkBrightness,        0,                   Button1,        launch_brightness_slider, {0} },
 	#endif // BAR_BRIGHTNESS_PATCH
 	#if BAR_CLOCK_PATCH
-	{ ClkClockText,         0,                   Button1,        spawn,          {.v = calendarcmd } },
+	{ ClkClockText,         0,                   Button1,        calendar_click,     {0} },
 	#endif // BAR_CLOCK_PATCH
 	#if BAR_XLOCKTOGGLE_PATCH
 	{ ClkXLockToggle,       0,                   Button1,        toggle_xlock,       {0} },

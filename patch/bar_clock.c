@@ -6,6 +6,13 @@ static int clock_x = 0;
 static int clock_y = 0;
 static Window calendar_w = None;
 
+void calendar_click(const Arg *arg) {
+	if (calendar_w != None)
+		kill_calendar();
+	else
+		spawn(&(Arg){ .v = calendarcmd });
+}
+
 void kill_calendar() {
 	if (calendar_w == None)
 		return;
