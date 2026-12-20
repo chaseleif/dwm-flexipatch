@@ -1386,7 +1386,7 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_m,          togglemax,              {0} },
 	#endif // MAXIMIZE_PATCH
 	#if NO_MOD_BUTTONS_PATCH
-	{ MODKEY|ShiftMask,             XK_Escape,     togglenomodbuttons,     {0} },
+	{ ControlMask|ShiftMask,        XK_z,          togglenomodbuttons,     {0} },
 	#endif // NO_MOD_BUTTONS_PATCH
 	#if RENAMED_SCRATCHPADS_PATCH
 	{ MODKEY,                       XK_grave,      togglescratch,          {.v = scratchpadcmd } },
@@ -1402,7 +1402,7 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_t,          unfloatvisible,         {.v = &layouts[0]} },
 	#endif // UNFLOATVISIBLE_PATCH
 	#if TOGGLEFULLSCREEN_PATCH
-	{ MODKEY,                       XK_y,          togglefullscreen,       {0} },
+	{ 0,                            XK_F11,        togglefullscreen,       {0} },
 	#endif // TOGGLEFULLSCREEN_PATCH
 	#if !FAKEFULLSCREEN_PATCH && FAKEFULLSCREEN_CLIENT_PATCH
 	{ MODKEY|ShiftMask,             XK_y,          togglefakefullscreen,   {0} },
@@ -1623,6 +1623,8 @@ static const Command commands[] = {
 #endif //
 static const Button buttons[] = {
 	/* click                event mask           button          function        argument */
+	{ ClkClientWin,         0,                   Button1,        movemouse,          {0} },
+	{ ClkClientWin,         0,                   Button3,        resizemouse,        {0} },
 	#if BAR_ALSA_PATCH
 	{ ClkAlsa,              0,                   Button1,        launch_alsa_slider, {0} },
 	#endif // BAR_ALSA_PATCH
