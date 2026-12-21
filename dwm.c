@@ -1262,6 +1262,8 @@ buttonpress(XEvent *e)
 		XAllowEvents(dpy, ReplayPointer, CurrentTime);
 		click = ClkClientWin;
 	}
+
+	if (!cursor_hidden)
 	#endif // BANISH_PATCH
 
 	for (bar = selmon->bar; bar; bar = bar->next) {
