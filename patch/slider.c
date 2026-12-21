@@ -12,19 +12,19 @@ run_slider(int x, int y, slider_settings *slider)
 	const long range = slider->max - slider->min;
 	const long step = range / 10;
 	const long tick = range / 100;
-
-	/* text */
+	const int pad = 5;
+	const int borderwidth = 0;
 	unsigned int len, pct_w[3], pct_h, chk_w=0, chk_h=0;
+
 	if (slider->chkbox_text) {
 		len = (unsigned int)strlen(slider->chkbox_text);
 		drw_font_getexts(drw->fonts, slider->chkbox_text, len, &chk_w, &chk_h);
 	}
+	/* pct text will either be 0-9%, 10-99%, or 100%, centering differently */
 	drw_font_getexts(drw->fonts, "9%", 2, &pct_w[0], &pct_h);
 	drw_font_getexts(drw->fonts, "99%", 3, &pct_w[1], &pct_h);
 	drw_font_getexts(drw->fonts, "999%", 4, &pct_w[2], &pct_h);
 
-	/* pos and dims */
-	const int pad = 5;
 	const int width = (int)(chk_w > pct_w[2])? chk_w + pad * 2: pct_w[2] + pad * 2;
 	const int slider_w = (int)(pct_w[2] / 3);
 	const int slider_h = slider_w * 8;
@@ -57,8 +57,6 @@ run_slider(int x, int y, slider_settings *slider)
 		y - height + borderpx * 2;
 	#endif // BAR_BORDER_PATCH
 
-	/* prepare the window */
-	const int borderwidth = 0;
 	XSetWindowAttributes wa = {
 		.override_redirect = True,
 		#if BAR_ALPHA_PATCH
@@ -85,7 +83,6 @@ run_slider(int x, int y, slider_settings *slider)
 	                              &wa);
 	#endif // BAR_ALPHA_PATCH
 
-	/* show the window */
 	XMapWindow(dpy, window);
 	XSelectInput(dpy, window, ExposureMask | ButtonPressMask |
 	              ButtonReleaseMask | PointerMotionMask | KeyPressMask);
@@ -95,14 +92,12 @@ run_slider(int x, int y, slider_settings *slider)
 	XGrabKeyboard(dpy, window, True, GrabModeAsync, GrabModeAsync, CurrentTime);
 	XMapRaised(dpy, window);
 
-	/* event loop */
 	int dragging = 0;
 	long preclick_val = *slider->val;
 	do {
 		XEvent event;
 		XNextEvent(dpy, &event);
 		const long currentval = *slider->val;
-		/* draw the screen */
 		if (event.type == Expose) {
 			XClearWindow(dpy, window);
 			drw_setscheme(drw, scheme[SchemeNorm]);
@@ -131,7 +126,6 @@ run_slider(int x, int y, slider_settings *slider)
 			}
 			drw_map(drw, window, 0, 0, width, height);
 		}
-		/* keyboard */
 		else if (event.type == KeyPress) {
 			int handled = 1;
 			switch(XLookupKeysym(&event.xkey, 0)) {
@@ -153,15 +147,14 @@ run_slider(int x, int y, slider_settings *slider)
 			case XK_End:
 				*slider->val = slider->min;
 				break;
+			/* destroy slider on extraneous keypresses */
 			default:
 				handled = 0;
 				break;
 			}
-			/* destroy slider on extraneous keypresses */
 			if (!handled)
 				break;
 		}
-		/* mouse */
 		else if (event.type == ButtonPress) {
 			/* mwheel down */
 			if (event.xbutton.button == Button4)
@@ -173,10 +166,10 @@ run_slider(int x, int y, slider_settings *slider)
 			else if (event.xbutton.x < 0 || event.xbutton.y < 0 ||
 			          event.xbutton.x > width || event.xbutton.y > height)
 				break;
-			/* no-op, not a left click */
+			/* NOOP: not a left click */
 			else if (event.xbutton.button != Button1)
 				;
-			/* within the checkbox button */
+			/* within the checkbox */
 			else if (slider->chkbox_fn &&
 			          event.xbutton.x >= box_x &&
 			          event.xbutton.x <= box_x + box_w &&
@@ -186,7 +179,7 @@ run_slider(int x, int y, slider_settings *slider)
 					break;
 				XClearArea(dpy, window, 0, 0, 0, 0, True);
 			}
-			/* within the slider bar */
+			/* within the slider's bar */
 			else if (event.xbutton.x >= slider_x &&
 			          event.xbutton.x <= slider_x + slider_w &&
 			          event.xbutton.y >= slider_y &&
@@ -196,23 +189,22 @@ run_slider(int x, int y, slider_settings *slider)
 				*slider->val = slider_value(event.xbutton.y, slider_y, slider_h, slider->min, slider->max);
 			}
 		}
-		/* drag slider */
+		/* drag */
 		else if (event.type == MotionNotify && dragging) {
-			/* release drag if position goes out-of-bounds to the left or right */
+			/* release drag if position goes OOB to the left or right */
 			if (event.xbutton.x + pad < 0 || event.xbutton.x - pad > width) {
 				dragging = 0;
-				/* restore value to previous value */
+				/* restore prior value when releasing in this case */
 				*slider->val = preclick_val;
 			}
 			else {
 				*slider->val = slider_value(event.xmotion.y, slider_y, slider_h, slider->min, slider->max);
 			}
 		}
-		/* ensure we're not dragging */
+		/* otherwise we're not dragging */
 		else if (event.type == ButtonRelease) {
 			dragging = 0;
 		}
-		/* clamp value into range and adjust as-needed */
 		if (*slider->val > slider->max)
 			*slider->val = slider->max;
 		if (*slider->val < slider->min)
