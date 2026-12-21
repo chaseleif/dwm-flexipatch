@@ -1,10 +1,14 @@
-long slider_value(int y, int top, int height, long min, long max) {
+long
+slider_value(int y, int top, int height, long min, long max)
+{
 	if (y < top) y = top;
 	if (y > top+height) y = top+height;
 	return max - ((long)(y-top)*(max-min)+height/2)/height;
 }
 
-void run_slider(int x, int y, slider_settings *slider) {
+void
+run_slider(int x, int y, slider_settings *slider)
+{
 	const long range = slider->max - slider->min;
 	const long step = range / 10;
 	const long tick = range / 100;
@@ -68,29 +72,26 @@ void run_slider(int x, int y, slider_settings *slider) {
 	};
 	#if BAR_ALPHA_PATCH
 	Window window = XCreateWindow(dpy, root,
-																x, y, width, height, borderwidth,
-																depth, InputOutput, visual,
-																CWOverrideRedirect|CWBackPixel|CWBorderPixel|CWColormap|CWEventMask,
-																&wa);
+	                              x, y, width, height, borderwidth,
+	                              depth, InputOutput, visual,
+	                              CWOverrideRedirect|CWBackPixel|CWBorderPixel|CWColormap|CWEventMask,
+	                              &wa);
 	#else
 	Window window = XCreateWindow(dpy, root,
-																x, y, width, height, borderwidth,
-																DefaultDepth(dpy, screen), CopyFromParent,
-																DefaultVisual(dpy, screen),
-																CWOverrideRedirect|CWBackPixmap|CWEventMask,
-																&wa);
+	                              x, y, width, height, borderwidth,
+	                              DefaultDepth(dpy, screen), CopyFromParent,
+	                              DefaultVisual(dpy, screen),
+	                              CWOverrideRedirect|CWBackPixmap|CWEventMask,
+	                              &wa);
 	#endif // BAR_ALPHA_PATCH
 
 	/* show the window */
 	XMapWindow(dpy, window);
-	XSelectInput(dpy, window,
-								ExposureMask | ButtonPressMask |
-								ButtonReleaseMask | PointerMotionMask | KeyPressMask);
-	XGrabPointer(dpy, window,
-								True,
-								ButtonPressMask | PointerMotionMask | ButtonReleaseMask,
-								GrabModeAsync, GrabModeAsync,
-								None, None, CurrentTime);
+	XSelectInput(dpy, window, ExposureMask | ButtonPressMask |
+	              ButtonReleaseMask | PointerMotionMask | KeyPressMask);
+	XGrabPointer(dpy, window, True,
+	              ButtonPressMask | PointerMotionMask | ButtonReleaseMask,
+	              GrabModeAsync, GrabModeAsync, None, None, CurrentTime);
 	XGrabKeyboard(dpy, window, True, GrabModeAsync, GrabModeAsync, CurrentTime);
 	XMapRaised(dpy, window);
 
@@ -134,27 +135,27 @@ void run_slider(int x, int y, slider_settings *slider) {
 		else if (event.type == KeyPress) {
 			int handled = 1;
 			switch(XLookupKeysym(&event.xkey, 0)) {
-				case XK_Home:
-					*slider->val = slider->max;
-					break;
-				case XK_Page_Up:
-					*slider->val += step;
-					break;
-				case XK_Up:
-					*slider->val += tick;
-					break;
-				case XK_Down:
-					*slider->val -= tick;
-					break;
-				case XK_Page_Down:
-					*slider->val -= step;
-					break;
-				case XK_End:
-					*slider->val = slider->min;
-					break;
-				default:
-					handled = 0;
-					break;
+			case XK_Home:
+				*slider->val = slider->max;
+				break;
+			case XK_Page_Up:
+				*slider->val += step;
+				break;
+			case XK_Up:
+				*slider->val += tick;
+				break;
+			case XK_Down:
+				*slider->val -= tick;
+				break;
+			case XK_Page_Down:
+				*slider->val -= step;
+				break;
+			case XK_End:
+				*slider->val = slider->min;
+				break;
+			default:
+				handled = 0;
+				break;
 			}
 			/* destroy slider on extraneous keypresses */
 			if (!handled)
@@ -170,26 +171,26 @@ void run_slider(int x, int y, slider_settings *slider) {
 				*slider->val -= tick;
 			/* destroy slider on click not within slider */
 			else if (event.xbutton.x < 0 || event.xbutton.y < 0 ||
-								event.xbutton.x > width || event.xbutton.y > height)
+			          event.xbutton.x > width || event.xbutton.y > height)
 				break;
 			/* no-op, not a left click */
 			else if (event.xbutton.button != Button1)
 				;
 			/* within the checkbox button */
 			else if (slider->chkbox_fn &&
-					event.xbutton.x >= box_x &&
-					event.xbutton.x <= box_x + box_w &&
-					event.xbutton.y >= box_y &&
-					event.xbutton.y <= box_y + box_w) {
+			          event.xbutton.x >= box_x &&
+			          event.xbutton.x <= box_x + box_w &&
+			          event.xbutton.y >= box_y &&
+			          event.xbutton.y <= box_y + box_w) {
 				if (slider->chkbox_fn())
 					break;
 				XClearArea(dpy, window, 0, 0, 0, 0, True);
 			}
 			/* within the slider bar */
 			else if (event.xbutton.x >= slider_x &&
-								event.xbutton.x <= slider_x + slider_w &&
-								event.xbutton.y >= slider_y &&
-								event.xbutton.y <= slider_y + slider_h) {
+			          event.xbutton.x <= slider_x + slider_w &&
+			          event.xbutton.y >= slider_y &&
+			          event.xbutton.y <= slider_y + slider_h) {
 				dragging = 1;
 				preclick_val = *slider->val;
 				*slider->val = slider_value(event.xbutton.y, slider_y, slider_h, slider->min, slider->max);

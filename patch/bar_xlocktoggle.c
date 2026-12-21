@@ -7,7 +7,9 @@ static int xlocktoggleiconheight = 0;
 static char xlocktoggletext[9];
 #endif // BAR_XLOCKTOGGLEICON_PATCH
 
-void getxtogglestate() {
+void
+getxtogglestate()
+{
 	char path[PATH_MAX];
 	char *home = getenv("HOME");
 	if (!home)
@@ -37,7 +39,9 @@ void getxtogglestate() {
 }
 
 #if BAR_XLOCKTOGGLEICON_PATCH
-void setxlocktoggleicon() {
+void
+setxlocktoggleicon()
+{
 	if (xlocktoggleicon != None)
 		free_icon(xlocktoggleicon);
 	unsigned int picw, pich;
@@ -48,22 +52,31 @@ void setxlocktoggleicon() {
 	xlocktoggleiconwidth = (int)picw;
 	xlocktoggleiconheight = (int)pich;
 }
-int width_xlocktogglebar(Bar *bar, BarArg *a) {
+
+int
+width_xlocktogglebar(Bar *bar, BarArg *a)
+{
 	return xlocktoggleiconwidth + ICONSPACING;
 }
 #else
-void update_xlocktoggletext() {
+void
+update_xlocktoggletext()
+{
 	getxlocktoggle();
 	snprintf(xlocktoggletext, sizeof(xlocktoggletext), "%s",
-						(xtogglestate)? "enabled" : "disabled");
+	          (xtogglestate)? "enabled" : "disabled");
 }
-int width_xlocktogglebar(Bar *bar, BarArg *a) {
+int
+width_xlocktogglebar(Bar *bar, BarArg *a)
+{
 	return TEXTWM(xlocktoggletext);
 }
 #endif // BAR_XLOCKTOGGLEICON_PATCH
 
-int draw_xlocktogglebar(Bar *bar, BarArg *a) {
-#if BAR_XLOCKTOGGLEICON_PATCH
+int
+draw_xlocktogglebar(Bar *bar, BarArg *a)
+{
+	#if BAR_XLOCKTOGGLEICON_PATCH
 	if (xlocktoggleicon == None) {
 		setxlocktoggleicon();
 		if (xlocktoggleicon == None)
@@ -71,17 +84,21 @@ int draw_xlocktogglebar(Bar *bar, BarArg *a) {
 	}
 	draw_icon(drw, a->x, (a->h - xlocktoggleiconheight) / 2, a->w, a->h, xlocktoggleicon);
 	return xlocktoggleiconwidth + ICONSPACING;
-#else
+	#else
 	update_xlocktoggletext();
 	return drw_text(drw, a->x, a->y, a->w, a->h, lrpad / 2, xlocktoggletext, 0, True);
-#endif // BAR_ALSAICON_PATCH
+	#endif // BAR_ALSAICON_PATCH
 }
 
-int click_xlocktogglebar(Bar *bar, Arg *arg, BarArg *a) {
+int
+click_xlocktogglebar(Bar *bar, Arg *arg, BarArg *a)
+{
 	return ClkXLockToggle;
 }
 
-void toggle_xlock(const Arg *arg) {
+void
+toggle_xlock(const Arg *arg)
+{
 	const char *home = getenv("HOME");
 	if (!home)
 		return;
@@ -90,7 +107,7 @@ void toggle_xlock(const Arg *arg) {
 	char temp_path[PATH_MAX];
 
 	if (snprintf(path, sizeof(path), "%s/.xscreensaver", home) >= sizeof(path) ||
-			snprintf(temp_path, sizeof(temp_path), "%s.tmp.XXXXXX", path) >= sizeof(temp_path))
+	    snprintf(temp_path, sizeof(temp_path), "%s.tmp.XXXXXX", path) >= sizeof(temp_path))
 		return;
 
 	FILE *infile = fopen(path, "r");
@@ -129,10 +146,10 @@ void toggle_xlock(const Arg *arg) {
 	fclose(outfile);
 	rename(temp_path, path);
 	xlocktogglestate = !xlocktogglestate;
-#if BAR_XLOCKTOGGLEICON_PATCH
+	#if BAR_XLOCKTOGGLEICON_PATCH
 	setxlocktoggleicon();
 	drawbars();
-#else
+	#else
 	update_xlocktoggletext();
-#endif // BAR_XLOCKTOGGLEICON_PATCH
+	#endif // BAR_XLOCKTOGGLEICON_PATCH
 }

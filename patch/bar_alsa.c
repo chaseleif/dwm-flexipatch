@@ -19,17 +19,18 @@ static char alsatext[16] = "alsa";
 static int alsatext_int = -1;
 #endif // BAR_ALSAICON_PATCH
 
-void open_alsa() {
+void
+open_alsa()
+{
 	if (mixer)
 		close_alsa();
 	int err;
 	if ((err = snd_mixer_open(&mixer, 0)) < 0 ||
-		(err = snd_mixer_attach(mixer, alsamixer_device)) < 0 ||
-		(err = snd_mixer_selem_register(mixer, NULL, NULL)) < 0 ||
-		(err = snd_mixer_load(mixer)) < 0) {
+	    (err = snd_mixer_attach(mixer, alsamixer_device)) < 0 ||
+	    (err = snd_mixer_selem_register(mixer, NULL, NULL)) < 0 ||
+	    (err = snd_mixer_load(mixer)) < 0) {
 		fprintf(stderr, "ALSA mixer \"%s\" setup failed: %s\n",
-						alsamixer_device,
-						snd_strerror(err));
+		                alsamixer_device, snd_strerror(err));
 		close_alsa();
 		return;
 	}
@@ -48,9 +49,8 @@ void open_alsa() {
 	/* assuming front-left matches any others for mute and volume */
 	/* set mute to negative if we can't get it or some error */
 	if (!snd_mixer_selem_has_playback_switch(elem) ||
-			snd_mixer_selem_get_playback_switch(elem,
-																					SND_MIXER_SCHN_FRONT_LEFT,
-																					&alsamuted) < 0)
+	    snd_mixer_selem_get_playback_switch(elem,
+	    SND_MIXER_SCHN_FRONT_LEFT, &alsamuted) < 0)
 		alsamuted = -1;
 	err = snd_mixer_selem_get_playback_volume_range(elem, &alsamin, &alsamax);
 	if (err < 0) {
@@ -64,9 +64,7 @@ void open_alsa() {
 		return;
 	}
 
-	err = snd_mixer_selem_get_playback_volume(elem,
-																						SND_MIXER_SCHN_FRONT_LEFT,
-																						&alsavol);
+	err = snd_mixer_selem_get_playback_volume(elem, SND_MIXER_SCHN_FRONT_LEFT, &alsavol);
 	if (err < 0) {
 		fprintf(stderr, "ALSA mixer operation failed: %s\n", snd_strerror(err));
 		close_alsa();
@@ -74,8 +72,10 @@ void open_alsa() {
 	}
 }
 
-int set_alsabar() {
-#if BAR_ALSAICON_PATCH
+int
+set_alsabar()
+{
+	#if BAR_ALSAICON_PATCH
 	const char *loadiconfile;
 	unsigned int picw, pich;
 	if (alsamax == alsamin || alsavol < 0)
@@ -102,7 +102,7 @@ int set_alsabar() {
 	alsaicon = get_fileicon(loadiconfile, &picw, &pich);
 	alsaiconwidth = (int)picw;
 	alsaiconheight = (int)pich;
-#else
+	#else
 	if (alsamax == alsamin)
 		return 1;
 
@@ -119,11 +119,13 @@ int set_alsabar() {
 		alsatext_int = pct * -1;
 		snprintf(alsatext, sizeof(alsatext), "(%d%%)", pct);
 	}
-#endif // BAR_ALSAICON_PATCH
+	#endif // BAR_ALSAICON_PATCH
 	return 0;
 }
 
-void close_alsa() {
+void
+close_alsa()
+{
 	if (!mixer)
 		return;
 	snd_mixer_close(mixer);
@@ -131,9 +133,11 @@ void close_alsa() {
 	mixer = NULL;
 }
 
-void free_alsabar() {
+void
+free_alsabar()
+{
 	close_alsa();
-#if BAR_ALSAICON_PATCH
+	#if BAR_ALSAICON_PATCH
 	if (alsaicon == None)
 		return;
 
@@ -141,29 +145,35 @@ void free_alsabar() {
 	alsaicon = None;
 	alsaiconfile = NULL;
 	alsaiconwidth = 0;
-#endif // BAR_ALSAICON_PATCH
+	#endif // BAR_ALSAICON_PATCH
 }
 
-void update_alsabar() {
+void
+update_alsabar()
+{
 	if (!set_alsabar())
 		drawbars();
 }
 
-int width_alsabar(Bar *bar, BarArg *a) {
-#if BAR_ALSAICON_PATCH
+int
+width_alsabar(Bar *bar, BarArg *a)
+{
+	#if BAR_ALSAICON_PATCH
 	return alsaiconwidth + ICONSPACING;
-#else
+	#else
 	return TEXTWM(alsatext);
-#endif // BAR_ALSAICON_PATCH
+	#endif // BAR_ALSAICON_PATCH
 }
 
-int draw_alsabar(Bar *bar, BarArg *a) {
-#if BAR_ALSASLIDER_PATCH
+int
+draw_alsabar(Bar *bar, BarArg *a)
+{
+	#if BAR_ALSASLIDER_PATCH
 	alsaslider_x = a->x + a->w / 2;
 	alsaslider_y = (topbar)? a->y + a->h : bar->by;
-#endif // BAR_ALSASLIDER_PATCH
+	#endif // BAR_ALSASLIDER_PATCH
 
-#if BAR_ALSAICON_PATCH
+	#if BAR_ALSAICON_PATCH
 	if (alsaicon == None || (alsaiconfile == alsaiconerror && alsavol > -10)) {
 		--alsavol;
 		open_alsa();
@@ -172,7 +182,7 @@ int draw_alsabar(Bar *bar, BarArg *a) {
 	}
 	draw_icon(drw, a->x, (a->h - alsaiconheight) / 2, a->w, a->h, alsaicon);
 	return alsaiconwidth + ICONSPACING;
-#else
+	#else
 	if (alsatext_int < 0 && alsavol > -10) {
 		--alsavol;
 		open_alsa();
@@ -180,28 +190,32 @@ int draw_alsabar(Bar *bar, BarArg *a) {
 		close_alsa();
 	}
 	return drw_text(drw, a->x, a->y, a->w, a->h, lrpad / 2, alsatext, 0, True);
-#endif // BAR_ALSAICON_PATCH
+	#endif // BAR_ALSAICON_PATCH
 }
 
-int click_alsabar(Bar *bar, Arg *arg, BarArg *a) {
-#if BAR_ALSAICON_PATCH
+int
+click_alsabar(Bar *bar, Arg *arg, BarArg *a)
+{
+	#if BAR_ALSAICON_PATCH
 	if (alsaiconfile == alsaiconerror) {
 		open_alsa();
 		update_alsabar();
 		close_alsa();
 	}
-#else
+	#else
 	if (alsatext_int < 0) {
 		open_alsa();
 		update_alsabar();
 		close_alsa();
 	}
-#endif // BAR_ALSAICON_PATCH
+	#endif // BAR_ALSAICON_PATCH
 	return ClkAlsa;
 }
 
 #if BAR_ALSASLIDER_PATCH
-void launch_alsa_slider(const Arg *arg) {
+void
+launch_alsa_slider(const Arg *arg)
+{
 	open_alsa();
 	if (!mixer)
 		return;
@@ -219,7 +233,9 @@ void launch_alsa_slider(const Arg *arg) {
 	close_alsa();
 }
 
-int alsa_togglemute() {
+int
+alsa_togglemute()
+{
 	if (alsamuted < 0)
 		return 0;
 	alsamuted = !alsamuted;
@@ -233,7 +249,9 @@ int alsa_togglemute() {
 	return 0;
 }
 
-int alsa_volchanged(long previousvolume) {
+int
+alsa_volchanged(long previousvolume)
+{
 	const int err = snd_mixer_selem_set_playback_volume_all(elem, alsavol);
 	if (err < 0) {
 		alsavol = previousvolume;

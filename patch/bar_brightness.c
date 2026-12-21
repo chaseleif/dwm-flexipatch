@@ -17,23 +17,29 @@ static char brightnesstext[5] = "???";
 static int brightnesstext_int = -1;
 #endif // BAR_BRIGHTNESSICON_PATCH
 
-void free_brightness() {
+void
+free_brightness()
+{
 	if (brightnessres)
 		XRRFreeScreenResources(brightnessres);
 	brightnessres = NULL;
 }
 
-void cleanup_brightness() {
+void
+cleanup_brightness()
+{
 	free_brightness();
-#if BAR_BRIGHTNESSICON_PATCH
+	#if BAR_BRIGHTNESSICON_PATCH
 	if (brightnessicon != None)
 		free_icon(brightnessicon);
 	brightnessicon = None;
-#endif // BAR_BRIGHTNESSICON_PATCH
+	#endif // BAR_BRIGHTNESSICON_PATCH
 }
 
-int set_brightnessbar() {
-#if BAR_BRIGHTNESSICON_PATCH
+int
+set_brightnessbar()
+{
+	#if BAR_BRIGHTNESSICON_PATCH
 	const char *loadiconfile = NULL;
 	unsigned int picw, pich;
 	if (pctbrightness < 0)
@@ -53,35 +59,41 @@ int set_brightnessbar() {
 	brightnessicon = get_fileicon(loadiconfile, &picw, &pich);
 	brightnessiconwidth = (int)picw;
 	brightnessiconheight = (int)pich;
-#else
+	#else
 	if (pctbrightness == brightnesstext_int)
 		return 1;
 	brightnesstext_int = pctbrightness;
 	snprintf(brightnesstext, sizeof(brightnesstext), "%d%%", pctbrightness);
-#endif // BAR_BRIGHTNESSICON_PATCH
+	#endif // BAR_BRIGHTNESSICON_PATCH
 	return 0;
 }
 
-void update_brightnessbar() {
+void
+update_brightnessbar()
+{
 	if (!set_brightnessbar())
 		drawbars();
 }
 
-int width_brightnessbar(Bar *bar, BarArg *a) {
-#if BAR_BRIGHTNESSICON_PATCH
+int
+width_brightnessbar(Bar *bar, BarArg *a)
+{
+	#if BAR_BRIGHTNESSICON_PATCH
 	return brightnessiconwidth + ICONSPACING;
-#else
+	#else
 	return TEXTWM(brightnesstext);
-#endif // BAR_BRIGHTNESSICON_PATCH
+	#endif // BAR_BRIGHTNESSICON_PATCH
 }
 
-int draw_brightnessbar(Bar *bar, BarArg *a) {
-#if BAR_BRIGHTNESSSLIDER_PATCH
+int
+draw_brightnessbar(Bar *bar, BarArg *a)
+{
+	#if BAR_BRIGHTNESSSLIDER_PATCH
 	brightness_x = a->x + a->w / 2;
 	brightness_y = (topbar)? a->y + a->h : bar->by;
-#endif // BAR_BRIGHTNESSSLIDER_PATCH
+	#endif // BAR_BRIGHTNESSSLIDER_PATCH
 
-#if BAR_BRIGHTNESSICON_PATCH
+	#if BAR_BRIGHTNESSICON_PATCH
 	if (brightnessicon == None) {
 		getsetbrightness(-1);
 		free_brightness();
@@ -96,7 +108,7 @@ int draw_brightnessbar(Bar *bar, BarArg *a) {
 	}
 	draw_icon(drw, a->x, (a->h - brightnessiconheight) / 2, a->w, a->h, brightnessicon);
 	return brightnessiconwidth + ICONSPACING;
-#else
+	#else
 	if (brightnesstext_int < 0 && pctbrightness > -10) {
 		--pctbrightness;
 		getsetbrightness(-1);
@@ -105,15 +117,17 @@ int draw_brightnessbar(Bar *bar, BarArg *a) {
 			set_brightnessbar();
 	}
 	return drw_text(drw, a->x, a->y, a->w, a->h, lrpad / 2, brightnesstext, 0, True);
-#endif // BAR_BRIGHTNESSICON_PATCH
+	#endif // BAR_BRIGHTNESSICON_PATCH
 }
 
-int click_brightnessbar(Bar *bar, Arg *arg, BarArg *a) {
-#if BAR_BRIGHTNESSICON_PATCH
+int
+click_brightnessbar(Bar *bar, Arg *arg, BarArg *a)
+{
+	#if BAR_BRIGHTNESSICON_PATCH
 	if (brightnessiconfile == brightnessiconerror) {
-#else
+	#else
 	if (brightnesstext_int < 0) {
-#endif // BAR_BRIGHTNESSICON_PATCH
+	#endif // BAR_BRIGHTNESSICON_PATCH
 		getsetbrightness(-1);
 		free_brightness();
 		if (pctbrightness >= 0)
@@ -123,7 +137,9 @@ int click_brightnessbar(Bar *bar, Arg *arg, BarArg *a) {
 }
 
 #if BAR_BRIGHTNESSSLIDER_PATCH
-void launch_brightness_slider(const Arg *arg) {
+void
+launch_brightness_slider(const Arg *arg)
+{
 	getsetbrightness(-1);
 	if (!brightnessres)
 		return;
@@ -146,14 +162,18 @@ void launch_brightness_slider(const Arg *arg) {
 	free_brightness();
 }
 
-int brightness_changed(long previousbrightness) {
+int
+brightness_changed(long previousbrightness)
+{
 	(void)previousbrightness;
 	return (getsetbrightness(pctbrightness));
 }
 #endif // BAR_BRIGHTNESSSLIDER_PATCH
 
 /* if brightness < 0 then it is get, otherwise it is set (0-100) */
-int getsetbrightness(long brightness) {
+int
+getsetbrightness(long brightness)
+{
 	if (brightness < 0) {
 		brightnessres = XRRGetScreenResourcesCurrent(dpy, root);
 		if (!brightnessres)
@@ -207,10 +227,9 @@ int getsetbrightness(long brightness) {
 			unsigned char *data = NULL;
 
 			if (XRRGetOutputProperty(dpy, output, backlight, 0, 4, False, False,
-																AnyPropertyType, &actual_type, &actual_format,
-																&nitems, &bytes_after, &data) != Success ||
-					actual_format != 32 ||
-					nitems < 1) {
+			                         AnyPropertyType, &actual_type, &actual_format,
+			                         &nitems, &bytes_after, &data) != Success ||
+			                         actual_format != 32 || nitems < 1) {
 				fprintf(stderr, "getbrightness: Couldn\'t read Backlight property\n");
 				if (data)
 					XFree(data);
@@ -231,8 +250,8 @@ int getsetbrightness(long brightness) {
 				pctbrightness = (int)brightness;
 				brightness = min + (max - min) * brightness / 100;
 				XRRChangeOutputProperty(dpy, output, backlight,
-																XA_INTEGER, 32, PropModeReplace,
-																(unsigned char*)&brightness, 1);
+				                        XA_INTEGER, 32, PropModeReplace,
+				                        (unsigned char*)&brightness, 1);
 				update_brightnessbar();
 				XFlush(dpy);
 			}

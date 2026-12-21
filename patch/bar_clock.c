@@ -6,14 +6,18 @@ static int clock_x = 0;
 static int clock_y = 0;
 static Window calendar_w = None;
 
-void calendar_click(const Arg *arg) {
+void
+calendar_click(const Arg *arg)
+{
 	if (calendar_w != None)
 		kill_calendar();
 	else
 		spawn(&(Arg){ .v = calendarcmd });
 }
 
-void kill_calendar() {
+void
+kill_calendar()
+{
 	if (calendar_w == None)
 		return;
 
@@ -29,15 +33,19 @@ void kill_calendar() {
 }
 #endif // CLOCK_CALENDAR_PATCH
 
-int width_clock(Bar *bar, BarArg *a) {
+int
+width_clock(Bar *bar, BarArg *a)
+{
 	return TEXTWM(clocktext);
 }
 
-int draw_clock(Bar *bar, BarArg *a) {
-#if CLOCK_CALENDAR_PATCH
+int
+draw_clock(Bar *bar, BarArg *a)
+{
+	#if CLOCK_CALENDAR_PATCH
 	clock_x = a->x;
 	clock_y = (topbar)? a->y + a->h : bar->by;
-#endif // CLOCK_CALENDAR_PATCH
+	#endif // CLOCK_CALENDAR_PATCH
 	int x = 0;
 	if (atomic_load(&runclock)) {
 		pthread_mutex_lock(&clocklock);
@@ -47,11 +55,15 @@ int draw_clock(Bar *bar, BarArg *a) {
 	return x;
 }
 
-int click_clock(Bar *bar, Arg *arg, BarArg *a) {
+int
+click_clock(Bar *bar, Arg *arg, BarArg *a)
+{
 	return ClkClockText;
 }
 
-void init_clock(void) {
+void
+init_clock(void)
+{
 	atomic_store(&runclock, false);
 	if (!pthread_mutexattr_init(&clocklock_attr)) {
 		if (!pthread_mutexattr_setrobust(&clocklock_attr, PTHREAD_MUTEX_ROBUST)) {
@@ -70,7 +82,9 @@ void init_clock(void) {
 		atomic_store(&runclock, false);
 }
 
-void stop_clock(void) {
+void
+stop_clock(void)
+{
 	/* runclock indicates whether the thread is running */
 	if (atomic_load(&runclock)) {
 		/* tell the thread to quit then finish other cleanup */
@@ -81,7 +95,9 @@ void stop_clock(void) {
 	/* runclock now indicates whether there was a failure in thread creation */
 }
 
-void cleanup_clock(void) {
+void
+cleanup_clock(void)
+{
 	/* complete cleanup, join the thread and destroy pthread inits */
 	if (!atomic_load(&runclock))
 		pthread_join(clockthread, NULL);
@@ -89,7 +105,9 @@ void cleanup_clock(void) {
 	pthread_mutex_destroy(&clocklock);
 }
 
-void *updateclock(void *arg) {
+void *
+updateclock(void *arg)
+{
 	(void)arg;
 	/* we lock the clocktext */
 	pthread_mutex_lock(&clocklock);
