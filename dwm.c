@@ -1242,12 +1242,13 @@ buttonpress(XEvent *e)
 	}
 
 	#if BANISH_PATCH
-	c = wintoclient(ev->window);
-
-	if (!c && cursor_hidden) {
-		c = recttoclient(mouse_x, mouse_y, 1, 1, 1);
+	if (cursor_hidden) {
+		/* the cursor was hidden, so ev->x is going to be wrong */
 		showcursor(NULL);
+		return;
 	}
+
+	c = wintoclient(ev->window);
 
 	if (c) {
 		#if FOCUSONCLICK_PATCH
@@ -1262,8 +1263,6 @@ buttonpress(XEvent *e)
 		XAllowEvents(dpy, ReplayPointer, CurrentTime);
 		click = ClkClientWin;
 	}
-
-	if (!cursor_hidden)
 	#endif // BANISH_PATCH
 
 	for (bar = selmon->bar; bar; bar = bar->next) {
