@@ -1247,22 +1247,6 @@ buttonpress(XEvent *e)
 		showcursor(NULL);
 		return;
 	}
-
-	c = wintoclient(ev->window);
-
-	if (c) {
-		#if FOCUSONCLICK_PATCH
-		if (focusonwheel || (ev->button != Button4 && ev->button != Button5)) {
-			focus(c);
-			restack(c->mon);
-		}
-		#else
-		focus(c);
-		restack(selmon);
-		#endif // FOCUSONCLICK_PATCH
-		XAllowEvents(dpy, ReplayPointer, CurrentTime);
-		click = ClkClientWin;
-	}
 	#endif // BANISH_PATCH
 
 	for (bar = selmon->bar; bar; bar = bar->next) {
