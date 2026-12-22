@@ -1214,6 +1214,9 @@ void
 buttonpress(XEvent *e)
 {
 	int click, i, r;
+	#if BANISH_PATCH
+	int tryforclick = 1;
+	#endif // BANISH_PATCH
 	#if TAB_PATCH
 	int x;
 	#endif // TAB_PATCH
@@ -1242,11 +1245,30 @@ buttonpress(XEvent *e)
 	}
 
 	#if BANISH_PATCH
-	if (cursor_hidden) {
-		/* the cursor was hidden, so ev->x is going to be wrong */
+	c = wintoclient(ev->window);
+
+	if (!c && cursor_hidden) {
+		c = recttoclient(mouse_x, mouse_y, 1, 1, 1);
 		showcursor(NULL);
-		return;
+		tryforclick = 0;
 	}
+
+	if (c) {
+		#if FOCUSONCLICK_PATCH
+		if (focusonwheel || (ev->button != Button4 && ev->button != Button5)) {
+			focus(c);
+			restack(c->mon);
+		}
+		#else
+		focus(c);
+		restack(selmon);
+		#endif // FOCUSONCLICK_PATCH
+		XAllowEvents(dpy, ReplayPointer, CurrentTime);
+		click = ClkClientWin;
+	}
+
+	/* don't try for a bar-click if the cursor was just shown */
+	if (tryforclick)
 	#endif // BANISH_PATCH
 
 	for (bar = selmon->bar; bar; bar = bar->next) {
@@ -1256,6 +1278,10 @@ buttonpress(XEvent *e)
 				if (br->bar != bar->idx || (br->monitor == 'A' && m != selmon) || br->clickfunc == NULL)
 					continue;
 				if (br->monitor != 'A' && br->monitor != -1 && br->monitor != bar->mon->num)
+					continue;
+				if (topbar && bar->by + bar->bh < ev->y)
+					continue;
+				if (!topbar && ev->y < bar->by)
 					continue;
 				if (bar->x[r] <= ev->x && ev->x <= bar->x[r] + bar->w[r]) {
 					carg.x = ev->x - bar->x[r];
