@@ -71,15 +71,19 @@ run_dialog(int x, int y, const char *title, const char *choices[])
 	if (x + width > selmon->mx + selmon->mw)
 		x = selmon->mx + selmon->mw - width;
 
-	#if BAR_BORDER_PATCH
-	y = (topbar)?
-		y + borderpx + barborderpx :
-		height + borderpx + barborderpx;
-	#else
-	y = (topbar)?
-		y + borderpx * 2 :
-		y - height + borderpx * 2;
-	#endif // BAR_BORDER_PATCH
+	if (y == (selmon->my + selmon->mh) / 2)
+		y -= height / 2;
+	else {
+		#if BAR_BORDER_PATCH
+		y = (topbar)?
+			y + borderpx + barborderpx :
+			height + borderpx + barborderpx;
+		#else
+		y = (topbar)?
+			y + borderpx * 2 :
+			y - height + borderpx * 2;
+		#endif // BAR_BORDER_PATCH
+	}
 
 	XSetWindowAttributes wa = {
 		.override_redirect = True,
