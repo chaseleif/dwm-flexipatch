@@ -648,6 +648,9 @@ static const Inset default_inset = {
  */
 static const BarRule barrules[] = {
 	/* monitor   bar    alignment         widthfunc                 drawfunc                clickfunc                hoverfunc                name */
+	#if BAR_SESSION_PATCH || BAR_SESSIONICON_PATCH
+	{ -1,        0,     BAR_ALIGN_RIGHT,  width_sessionbar,         draw_sessionbar,        click_sessionbar,        NULL,                    "session" },
+	#endif // BAR_SESSION_PATCH | BAR_SESSIONICON_PATCH
 	#if BAR_CLOCK_PATCH
 	{ -1,        0,     BAR_ALIGN_RIGHT,  width_clock,              draw_clock,             click_clock,             NULL,                    "clock" },
 	#endif // BAR_CLOCK_PATCH
@@ -1160,13 +1163,19 @@ static const char *rebootcmd[] = {
 	"/usr/bin/loginctl", "reboot", NULL
 };
 #endif // SESSION_MENU
+#if BAR_SESSIONICON_PATCH
+static const char sessioniconfile[] =
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/session-icon.ff";
+#elif BAR_SESSION_PATCH
+static const char sessiontext[] = "session";
+#endif // BAR_SESSIONICON_PATCH
 static const Key keys[] = {
 	/* modifier                     key            function                argument */
 	{ 0,                            XK_Print,      spawn,                  {.v = scrotcmd } },
 	{ MODKEY,                       XK_Print,      spawn,                  {.v = scrotselcmd } },
 	{ 0,                            XK_Super_L,    spawn,                  {.v = dmenucmd } },
 	#if SESSION_MENU
-	{ ControlMask|MODKEY,           XK_Delete,     exitdwm,                {0} },
+	{ ControlMask|MODKEY,           XK_Delete,     exitdwm,                {.i = 42 } },
 	#endif // SESSION_MENU
 	#if KEYMODES_PATCH
 	{ MODKEY,                       XK_Escape,     setkeymode,             {.ui = COMMANDMODE} },
@@ -1626,10 +1635,13 @@ static const Button buttons[] = {
 	{ ClkBrightness,        0,                   Button1,        launch_brightness_slider, {0} },
 	#endif // BAR_BRIGHTNESS_PATCH
 	#if BAR_CLOCK_PATCH
-	{ ClkClockText,         0,                   Button1,        calendar_click,     {0} },
+	{ ClkClockText,         0,                   Button1,        calendar_click, {0} },
 	#endif // BAR_CLOCK_PATCH
+	#if BAR_SESSION_PATCH || BAR_SESSIONICON_PATCH
+	{ ClkSession,           0,                   Button1,        exitdwm,        {0} },
+	#endif // BAR_SESSION_PATCH | BAR_SESSIONICON_PATCH
 	#if BAR_XLOCKTOGGLE_PATCH
-	{ ClkXLockToggle,       0,                   Button1,        toggle_xlock,       {0} },
+	{ ClkXLockToggle,       0,                   Button1,        toggle_xlock,   {0} },
 	#endif // BAR_XLOCKTOGGLE_PATCH
 	#if BAR_DWMLOGO_PATCH
 	{ ClkLogo,              0,                   Button1,        spawn,          {.v = lockcmd } },

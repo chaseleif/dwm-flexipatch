@@ -149,6 +149,9 @@
 #if DECORATION_HINTS_PATCH
 #include "decorationhints.c"
 #endif
+#if DIALOG_PATCH
+#include "dialog.c"
+#endif
 #if DISTRIBUTETAGS_PATCH
 #include "distributetags.c"
 #endif

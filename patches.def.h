@@ -1229,6 +1229,19 @@
  */
 #define SESSION_MENU 1
 
+/* Add a bar with click action for SESSION_MENU
+ */
+#define BAR_SESSION_PATCH 0
+
+/* Add an icon with click action for SESSION_MENU
+ */
+#define BAR_SESSIONICON_PATCH 1
+
+/* Some patches may make use of a dialog window for input.
+ * This patch is auto-enabled when such a patch is enabled above.
+ */
+#define DIALOG_PATCH SESSION_MENU
+
 /* Floating windows being sent to another monitor will be centered.
  * https://dwm.suckless.org/patches/sendmoncenter/
  */
