@@ -1217,9 +1217,6 @@ void
 buttonpress(XEvent *e)
 {
 	int click, i, r;
-	#if BANISH_PATCH
-	int tryforclick = 1;
-	#endif // BANISH_PATCH
 	#if TAB_PATCH
 	int x;
 	#endif // TAB_PATCH
@@ -1253,7 +1250,6 @@ buttonpress(XEvent *e)
 	if (!c && cursor_hidden) {
 		c = recttoclient(mouse_x, mouse_y, 1, 1, 1);
 		showcursor(NULL);
-		tryforclick = 0;
 	}
 
 	if (c) {
@@ -1269,9 +1265,6 @@ buttonpress(XEvent *e)
 		XAllowEvents(dpy, ReplayPointer, CurrentTime);
 		click = ClkClientWin;
 	}
-
-	/* don't try for a bar-click if the cursor was just shown */
-	if (tryforclick)
 	#endif // BANISH_PATCH
 
 	for (bar = selmon->bar; bar; bar = bar->next) {
