@@ -1,4 +1,5 @@
 #if BAR_XLOCKTOGGLEICON_PATCH
+static void freexlocktoggleicon();
 static void setxlocktoggleicon();
 #else
 static void update_xlocktoggletext();

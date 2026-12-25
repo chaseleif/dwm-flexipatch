@@ -1376,6 +1376,15 @@ cleanup(void)
 	#if BAR_BRIGHTNESS_PATCH
 	cleanup_brightness();
 	#endif // BAR_BRIGHTNESS_PATCH
+	#if BAR_XLOCKTOGGLE_PATCH && BAR_XLOCKTOGGLEICON_PATCH
+	freexlocktoggleicon();
+	#endif // BAR_XLOCKTOGGLE_PATCH
+	#if BAR_SESSION_PATCH && BAR_SESSIONICON_PATCH
+	freesessionicon();
+	#endif // BAR_SESSION_PATCH
+	#if BAR_LAUNCHER_PATCH && BAR_LAUNCHERICON_PATCH
+	freelaunchericons();
+	#endif // BAR_LAUNCHER_PATCH
 	#if ALT_TAB_PATCH
 	alttabend();
 	#endif // ALT_TAB_PATCH

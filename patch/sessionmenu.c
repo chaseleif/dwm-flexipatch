@@ -10,6 +10,15 @@ static int sessioniconheight = 0;
 
 #if BAR_SESSIONICON_PATCH
 void
+freesessionicon()
+{
+	if (sessionicon != None)
+		free_icon(sessionicon);
+
+	sessionicon = None;
+}
+
+void
 setsessionicon()
 {
 	if (sessionicon != None)

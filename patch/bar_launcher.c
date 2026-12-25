@@ -1,3 +1,19 @@
+#if BAR_LAUNCHERICON_PATCH
+static Picture launchericons[LENGTH(launchers)];
+
+void
+freelaunchericons()
+{
+	int i;
+	for (i=0; i < LENGTH(launchers); ++i) {
+		if (launchericons[i] != None)
+			free_icon(launchericons[i]);
+
+		launchericons[i] = None;
+	}
+}
+#endif // BAR_LAUNCHERICON_PATCH
+
 int
 width_launcher(Bar *bar, BarArg *a)
 {

@@ -39,6 +39,14 @@ getxtogglestate()
 }
 
 #if BAR_XLOCKTOGGLEICON_PATCH
+void freexlocktoggleicon()
+{
+	if (xlocktoggleicon != None)
+		free_icon(xlocktoggleicon);
+
+	xlocktoggleicon = None;
+}
+
 void
 setxlocktoggleicon()
 {
