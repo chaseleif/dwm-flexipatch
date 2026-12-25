@@ -134,7 +134,7 @@ run_dialog(int x, int y, const char *title, const char *choices[])
 			drw_rect(drw, 0, 0, width, height, 1, 1);
 
 			if (title) {
-				drw_setscheme(drw, scheme[SchemeHidNorm]);
+				drw_setscheme(drw, scheme[SchemeTitleNorm]);
 				drw_text(drw, title_x, pad, title_w, title_h, 0, title, 0, 0);
 				pos_y = title_h + pad * 2;
 			} else {
