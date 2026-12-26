@@ -101,7 +101,7 @@ static const char lockenabled_icon[] =
 	"/usr/share/icons/cyberpunk-technotronic-icon-theme/security-canlock.ff";
 #endif // BAR_XLOCKTOGGLEICON_PATCH
 #if ICONLOADER_PATCH
-#define ICONSIZE 21    /* icon size */
+#define ICONSIZE 20    /* icon size */
 #define ICONSPACING 4  /* space between icon and title */
 #endif // ICONLOADER_PATCH
 #if BAR_WINICON_WMCLASSMAP_PATCH
@@ -140,7 +140,7 @@ static const int vertpadbar              = 0;   /* vertical padding for statusba
 static const char buttonbar[]            = "<O>";
 #endif // BAR_STATUSBUTTON_PATCH
 #if BAR_SYSTRAY_PATCH
-static const unsigned int systrayspacing = 2;   /* systray spacing */
+static const unsigned int systrayspacing = 4;   /* systray spacing */
 static const int showsystray             = 1;   /* 0 means no systray */
 #endif // BAR_SYSTRAY_PATCH
 #if BAR_TAGLABELS_PATCH
@@ -479,6 +479,7 @@ static const Launcher launchers[] = {
   { "terminal", CMD("st") },
   { "librewolf", CMD("librewolf") },
   { "featherpad", CMD("featherpad") },
+	{ "discord", CMD("discord") },
   { "slack", SHCMD("env XDG_CURRENT_DESKTOP=Unity /usr/bin/slack") },
   { "videoconference-zoom", CMD("/opt/zoom/ZoomLauncher") },
 };
@@ -489,6 +490,7 @@ static const char *launchericonfiles[] = {
   ICONROOT "st.ff",
   ICONROOT "librewolf.ff",
   ICONROOT "featherpad.ff",
+	ICONROOT "apps/symbolic/discord-symbolic.svg",
   ICONROOT "slack.ff",
   ICONROOT "zoom-icon.ff"
 };
