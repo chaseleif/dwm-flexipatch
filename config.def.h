@@ -309,7 +309,7 @@ static char selfloatbgcolor[]            = "#117799";
 #endif // BAR_FLEXWINTITLE_PATCH
 
 #if BAR_ALPHA_PATCH
-static const unsigned int baralpha = 0xbd;
+static const unsigned int baralpha = 0xdc;
 static const unsigned int borderalpha = OPAQUE;
 static const unsigned int alphas[][3] = {
 	/*                       fg      bg        border     */
@@ -1165,7 +1165,7 @@ static const char *rebootcmd[] = {
 #endif // SESSION_MENU
 #if BAR_SESSIONICON_PATCH
 static const char sessioniconfile[] =
-	"/usr/share/icons/cyberpunk-technotronic-icon-theme/session-icon.ff";
+	"/usr/share/icons/cyberpunk-technotronic-icon-theme/exit.ff";
 #elif BAR_SESSION_PATCH
 static const char sessiontext[] = "session";
 #endif // BAR_SESSIONICON_PATCH
