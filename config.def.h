@@ -497,6 +497,7 @@ static const char *launchericonfiles[] = {
 
 #if COOL_AUTOSTART_PATCH
 static const char *const autostart[] = {
+	"dunst", NULL,
 	"xscreensaver", "--no-splash", NULL,
 	"pulseaudio", "-D", NULL,
 	"picom", "--daemon", NULL,
