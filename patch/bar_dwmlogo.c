@@ -1,5 +1,5 @@
 int width_dwmlogo(Bar *bar, BarArg *a) {
-	return dwmlogowidth + 2; /* hardcode- add extra padding */
+	return dwmlogowidth;
 }
 
 int draw_dwmlogo(Bar *bar, BarArg *a) {
