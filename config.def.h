@@ -503,6 +503,7 @@ static const char *const autostart[] = {
 	"picom", "--daemon", NULL,
 	"numlockx", NULL,
 	"/home/chaseleif/.local/bin/fehshuffle", "startup", NULL,
+	"orage", NULL,
 	NULL /* terminate */
 };
 #endif // COOL_AUTOSTART_PATCH
