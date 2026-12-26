@@ -1,5 +1,5 @@
 /* dwm will keep pid's of processes from autostart array and kill them at quit */
-static pid_t *autostart_pids;
+static pid_t *autostart_pids = NULL;
 static size_t autostart_len;
 
 /* execute command from autostart array */

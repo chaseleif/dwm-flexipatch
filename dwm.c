@@ -1396,11 +1396,15 @@ cleanup(void)
 
 	#if COOL_AUTOSTART_PATCH
 	/* kill child processes */
-	for (i = 0; i < autostart_len; i++) {
-		if (0 < autostart_pids[i]) {
-			kill(autostart_pids[i], SIGTERM);
-			waitpid(autostart_pids[i], NULL, 0);
+	if (autostart_pids != NULL) {
+		for (i = 0; i < autostart_len; i++) {
+			if (0 < autostart_pids[i]) {
+				kill(autostart_pids[i], SIGTERM);
+				waitpid(autostart_pids[i], NULL, 0);
+			}
 		}
+		free(autostart_pids);
+		autostart_pids = NULL;
 	}
 	#endif // COOL_AUTOSTART_PATCH
 
