@@ -14,7 +14,7 @@ width_systray(Bar *bar, BarArg *a)
 		if (!w)
 			XMoveWindow(dpy, systray->win, -systray->h, bar->by);
 	}
-	return w ? w + lrpad - systrayspacing : 0;
+	return w;
 }
 
 int
@@ -96,6 +96,7 @@ draw_systray(Bar *bar, BarArg *a)
 		if (i->mon != bar->mon)
 			i->mon = bar->mon;
 	}
+
 	refresh_systray_icons = 0;
 
 	#if !BAR_ALPHA_PATCH
@@ -104,7 +105,7 @@ draw_systray(Bar *bar, BarArg *a)
 	XClearWindow(dpy, systray->win);
 	#endif // BAR_ALPHA_PATCH
 
-	XMoveResizeWindow(dpy, systray->win, bar->bx + a->x + lrpad / 2, (w ? bar->by + a->y + (a->h - systray->h) / 2: -systray->h), MAX(w, 1), systray->h);
+	XMoveResizeWindow(dpy, systray->win, bar->bx + a->x, (w ? bar->by + a->y + (a->h - systray->h) / 2: -systray->h), MAX(w, 1), systray->h);
 	return w;
 }
 
