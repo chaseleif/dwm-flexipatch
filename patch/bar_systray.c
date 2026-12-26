@@ -14,7 +14,7 @@ width_systray(Bar *bar, BarArg *a)
 		if (!w)
 			XMoveWindow(dpy, systray->win, -systray->h, bar->by);
 	}
-	return w;
+	return (w)? w+systrayspacing : w;
 }
 
 int
